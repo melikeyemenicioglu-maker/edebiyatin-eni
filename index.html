@@ -194,6 +194,7 @@ Object.entries(TUM).forEach(([a,turler])=>{
     if(veri[a])veri[a].push(e+"|"+t);else ek(donem||YEDEK[a],{[a]:t+"="+e});
   }));
 });}
+ek("Fecr-i Ati",{"Emin Bülent Serdaroğlu":"Şiir=Kin","Celal Sahir Erozan":"Şiir=Siyah Kitap/Beyaz Gölgeler/Buhran","Faik Ali Ozansoy":"Şiir=Fani Teselliler/Temâsîl","Mehmet Behçet Yazar":"Şiir=Erganun","Cemil Süleyman":"Hikâye=Timsâl-i Aşk/Ukde;Roman=İnhizam/Siyah Gözler","Şahabettin Süleyman":"Tiyatro=Fırtına/Çıkmaz Sokak","İzzet Melih Devrim":"Roman=Tezad","Mehmet Fuat Köprülü":"İnceleme=Hayat-ı Fikriyye"});
 const milli=Object.entries(veri).flatMap(([y,l])=>l.map(s=>{const[e,t]=s.split("|");return{e,t,y}}));
 const tekil=l=>[...new Map(l.map(k=>[k.e+"|"+k.y,k])).values()];
 const liste=d=>tekil(d==="Millî Edebiyat"?milli:D[d].split(";").map(s=>{const[e,t,y]=s.split("|");return{e,t,y}}));
