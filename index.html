@@ -195,6 +195,7 @@ Object.entries(TUM).forEach(([a,turler])=>{
 });}
 ek("Fecr-i Ati",{"Emin Bülent Serdaroğlu":"Şiir=Kin","Celal Sahir Erozan":"Şiir=Siyah Kitap/Beyaz Gölgeler/Buhran","Faik Ali Ozansoy":"Şiir=Fani Teselliler/Temâsîl","Cemil Süleyman":"Hikâye=Timsâl-i Aşk/Ukde;Roman=İnhizam/Siyah Gözler","Şahabettin Süleyman":"Tiyatro=Fırtına/Çıkmaz Sokak","İzzet Melih Devrim":"Roman=Tezad"});
 ek("Cumhuriyet Dönemi",{"Falih Rıfkı Atay":"Anı=Zeytindağı/Çankaya;Gezi yazısı=Kaybolmuş Makedonya/Denizaşırı/Taymis Kıyıları/Bizim Akdeniz/Gezerek Gördüklerim","Yaşar Kemal":"Röportaj=Peri Bacaları/Bu Diyar Baştan Başa/Bir Bulut Kaynıyor","Ruşen Eşref Ünaydın":"Mülakat=Diyorlar ki","Yusuf Ziya Ortaç":"Anı=Bizim Yokuş;Portre=Portreler","Hakkı Süha Sezgin":"Portre=Edebî Portreler","Azra Erhat":"Gezi yazısı=Mavi Anadolu/Mavi Yolculuk","Sabahattin Eyüboğlu":"Deneme=Mavi ve Kara","İsmail Habib Sevük":"Gezi yazısı=Yurttan Yazılar/Tuna’dan Batı’ya","Cemil Meriç":"Deneme=Bu Ülke","Nurettin Topçu":"Makale=Türkiye’nin Maarif Davası"});
+ek("Cumhuriyet Dönemi",{"Nermi Uygur":"Deneme=Dilin Gücü/Yaşama Felsefesi"});
 const milli=Object.entries(veri).flatMap(([y,l])=>l.map(s=>{const[e,t]=s.split("|");return{e,t,y}}));
 const tekil=l=>[...new Map(l.map(k=>[k.e+"|"+k.y,k])).values()];
 const liste=d=>tekil(d==="Millî Edebiyat"?milli:D[d].split(";").map(s=>{const[e,t,y]=s.split("|");return{e,t,y}}));
