@@ -195,6 +195,7 @@ Object.entries(TUM).forEach(([a,turler])=>{
   }));
 });}
 ek("Fecr-i Ati",{"Emin Bülent Serdaroğlu":"Şiir=Kin","Celal Sahir Erozan":"Şiir=Siyah Kitap/Beyaz Gölgeler/Buhran","Faik Ali Ozansoy":"Şiir=Fani Teselliler/Temâsîl","Cemil Süleyman":"Hikâye=Timsâl-i Aşk/Ukde;Roman=İnhizam/Siyah Gözler","Şahabettin Süleyman":"Tiyatro=Fırtına/Çıkmaz Sokak","İzzet Melih Devrim":"Roman=Tezad"});
+ek("Cumhuriyet Dönemi",{"Falih Rıfkı Atay":"Anı=Zeytindağı/Çankaya;Gezi yazısı=Kaybolmuş Makedonya/Denizaşırı/Taymis Kıyıları/Bizim Akdeniz/Gezerek Gördüklerim","Yaşar Kemal":"Röportaj=Peri Bacaları/Bu Diyar Baştan Başa/Bir Bulut Kaynıyor","Ruşen Eşref Ünaydın":"Mülakat=Diyorlar ki","Yusuf Ziya Ortaç":"Anı=Bizim Yokuş;Portre=Portreler","Hakkı Süha Sezgin":"Portre=Edebî Portreler","Azra Erhat":"Gezi yazısı=Mavi Anadolu/Mavi Yolculuk","Sabahattin Eyüboğlu":"Deneme=Mavi ve Kara","İsmail Habib Sevük":"Gezi yazısı=Yurttan Yazılar/Tuna’dan Batı’ya","Cemil Meriç":"Deneme=Bu Ülke","Nurettin Topçu":"Makale=Türkiye’nin Maarif Davası"});
 const milli=Object.entries(veri).flatMap(([y,l])=>l.map(s=>{const[e,t]=s.split("|");return{e,t,y}}));
 const tekil=l=>[...new Map(l.map(k=>[k.e+"|"+k.y,k])).values()];
 const liste=d=>tekil(d==="Millî Edebiyat"?milli:D[d].split(";").map(s=>{const[e,t,y]=s.split("|");return{e,t,y}}));
@@ -315,16 +316,17 @@ function baslat(){
 const DONEMLER=["Geçiş Dönemi Ürünleri","Halk Edebiyatı","Divan Edebiyatı","Tanzimat","Servetifünun","Fecr-i Ati","Millî Edebiyat","Cumhuriyet Dönemi","Türk Dünyası"];
 DONEMLER.forEach(d=>{
   const b=document.createElement("button");
-  b.textContent=d;b.onclick=()=>turGoster(liste(d));$("donemler").append(b);
+  b.textContent=d;b.onclick=()=>turGoster(liste(d),d==="Cumhuriyet Dönemi");$("donemler").append(b);
 });
 {const b=document.createElement("button");b.textContent="🎭 Eser Kahramanları";b.onclick=kahramanGoster;$("donemler").append(b)}
 const grupAdi=t=>/^(manzum hikâye|şiir \()/i.test(t)?"Şiir":/roman$/i.test(t)?"Roman":/hikâye$/i.test(t)?"Hikâye":/şiir$/i.test(t)?"Şiir":t.startsWith("Tiyatro")?"Tiyatro":t==="Mesnevi"?"Mesnevi":"Diğer";
-function turGoster(l){
+const ogretici=t=>/^(anı|gezi|röportaj|mülakat|deneme|günlük|mektup|fıkra|makale|biyografi$|eleştiri|inceleme|portre|monografi|sohbet|söyleşi|nutuk|edebiyat tarihi)/.test(t.toLocaleLowerCase("tr"));
+function turGoster(l,ogr){
   $("turBaslik").textContent="Tür seç";
-  const g={};l.forEach(k=>(g[grupAdi(k.t)]=g[grupAdi(k.t)]||[]).push(k));
+  const g={};l.forEach(k=>{const a=ogr&&ogretici(k.t)?"Öğretici Metinler":grupAdi(k.t);(g[a]=g[a]||[]).push(k)});
   let diger=g["Diğer"]||[];
   const secenek=[["Karışık",l]];
-  ["Roman","Hikâye","Şiir","Tiyatro","Mesnevi"].forEach(a=>{if(!g[a])return;if(g[a].length<5)diger=diger.concat(g[a]);else secenek.push([a,g[a]])});
+  ["Roman","Hikâye","Şiir","Tiyatro","Mesnevi","Öğretici Metinler"].forEach(a=>{if(!g[a])return;if(g[a].length<5)diger=diger.concat(g[a]);else secenek.push([a,g[a]])});
   if(diger.length)secenek.push(["Diğer",diger]);
   $("turler").replaceChildren(...secenek.map(([a,x])=>{const b=document.createElement("button");b.textContent=a+" ("+x.length+" kart)";b.onclick=()=>{mod="";tum=x;baslat()};return b}));
   goster("turSec");
