@@ -25,6 +25,11 @@ button:focus-visible{outline:4px solid #fff}
 .sira{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .geri{background:transparent;color:#fff;border-color:#fff}
 #kart.dogru{background:#5fd97a}
+#secenekler button{padding:12px;margin:5px 0}
+#secenekler button:disabled{opacity:1}
+#secenekler button.dogru{background:#5fd97a}
+#secenekler button.yanlis{background:#ff6b6b}
+#kart.kisa{min-height:190px}
 #kart.yanlis{background:#ff6b6b}
 [hidden]{display:none!important}
 </style>
@@ -63,6 +68,7 @@ button:focus-visible{outline:4px solid #fff}
 <p id="sure" style="font-size:2.5rem;font-weight:700;margin:4px"></p>
 <p id="durum" aria-live="polite"></p>
 <button id="kart" aria-live="polite"><span id="ana"></span><span id="alt"></span></button>
+<div id="secenekler" hidden></div>
 <p id="ipucuYazi" aria-live="polite" style="font-weight:700;margin:6px"></p>
 <button id="ipucu">💡 İpucu</button>
 <button id="ipucuReklam" hidden></button>
@@ -266,6 +272,34 @@ function cizIpucu(){
   if(!ipucuSayac){$("ipucuReklam").disabled=false;$("ipucuReklam").textContent="▶ Reklam izle, +3 ipucu (kalan "+ipucuReklamHak+")"}
   $("bildim").textContent="✓ Doğru (+"+(ipucuKac?"0,5":"1")+")";
 }
+// bireysel oyunda cevabı öğrenci seçer: 1 doğru + 3 yanlış seçenek
+let secKart="",secListe=[],havuz=null;
+const karistirSec=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function secenekUret(k){
+  const kahraman=!!k.a;
+  havuz=havuz||DONEMLER.map(liste);
+  const tumu=kahraman?kahramanlar():havuz.flat();
+  const yasak=new Set(tumu.filter(x=>x.e===k.e).map(x=>x.y));
+  const yakin=kahraman?tumu:havuz.filter(l=>l.some(x=>x.y===k.y)).flat();
+  const sec=[];
+  [yakin,tumu].forEach(l=>karistirSec([...new Set(l.map(x=>x.y))]).forEach(y=>{if(sec.length<3&&!yasak.has(y)&&!sec.includes(y))sec.push(y)}));
+  return karistirSec([k.y,...sec]);
+}
+function cizSecenek(k){
+  const acik=!!k&&kisi<2;
+  $("secenekler").hidden=!acik;$("kart").classList.toggle("kisa",kisi<2);
+  if(!acik){secKart="";return}
+  if(anahtar(k)!==secKart){secKart=anahtar(k);secListe=secenekUret(k)}
+  $("secenekler").replaceChildren(...secListe.map(y=>{const b=document.createElement("button");b.textContent=y;b.onclick=()=>secildi(b,y);return b}));
+}
+function secildi(b,y){
+  if(bekleyen||!sira.length||canBitti())return;
+  const k=sira[0],dogru=y===k.y,deger=ipucuKac?.5:1;
+  [...$("secenekler").children].forEach(x=>{x.disabled=true;if(x.textContent===k.y)x.classList.add("dogru")});
+  secKart="";
+  if(dogru)isaretle("dogru","Doğru ✓ (+"+(ipucuKac?"0,5":"1")+")",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan+=deger;sonraki()});
+  else{b.classList.add("yanlis");isaretle("yanlis","Yanlış ✗ Doğrusu: "+k.y,()=>{sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);can--;sonraki()},1800)}
+}
 function ciz(){
   const k=canBitti()?undefined:sira[0];
   $("durum").textContent=(k&&kisi>1?"Sıra: "+ad(kim)+". ":"")+bilinen+" / "+toplam+" kart bilindi";
@@ -278,10 +312,10 @@ function ciz(){
   $("pas").textContent=oyuncu[kim].pas?"Pas geç (1 hakkın var)":"Pas hakkı kullanıldı";
   const en=Math.max(...oyuncu.map(o=>o.puan)),kazanan=oyuncu.map((o,i)=>o.puan===en?ad(i):"").filter(Boolean);
   $("ana").textContent=!k?(canBitti()?"Canların bitti 💔":kisi<2?"Tüm kartları bildin":kazanan.length>1?"Berabere: "+kazanan.join(", "):"Kazanan: "+kazanan[0]):arka?k.y:k.e;
-  $("alt").textContent=!k?"Tekrar oynamak için Yeni oyun’a dokun.":arka?k.e:k.t+(k.a?" (eseri ve yazarı görmek için dokun)":" (yazarı görmek için dokun)");
+  $("alt").textContent=!k?"Tekrar oynamak için Yeni oyun’a dokun.":arka?k.e:k.t+(kisi<2?(k.a?" — hangi eserde?":" — yazarı kim?"):k.a?" (eseri ve yazarı görmek için dokun)":" (yazarı görmek için dokun)");
   if(kisi>1)cizGrup();
   else if(!k&&mod==="gun"&&toplam&&!canBitti()){gunBitti=gunTarih;yaz("eni-gun",gunBitti);$("ana").textContent="Bugünlük tamam! 🎉";$("alt").textContent="Yarın yeni 20 kart seni bekliyor."}
-  cizIpucu();cizReklam();
+  cizSecenek(k);cizIpucu();cizReklam();
 }
 // cihazda saklanan bilgiler (depolama kapalıysa oyun yine çalışır)
 const oku=(a,v)=>{try{const x=JSON.parse(localStorage.getItem(a));return x===null?v:x}catch(e){return v}};
@@ -360,7 +394,7 @@ function reklamIzle(){
 function baslat(){
   can=CAN;reklamHak=HAK;reklamIptal();ipucuHak=IPUCU_HAK;ipucuReklamHak=IPUCU_REKLAM;ipucuIptal();
   ipucuKart="";
-  bitir();
+  bitir();secKart="";
   if(mod==="yanlis"&&!yanlislar.length){dur();goster("giris");return}
   if(mod==="yanlis")tum=[...yanlislar];
   if(mod==="gun"){gunTarih=bugun();tum=gununKartlari()}
@@ -391,11 +425,11 @@ function turGoster(l,ogr){
 let bekleyen=null;
 function iptal(){if(bekleyen)clearTimeout(bekleyen.id);bekleyen=null;$("kart").classList.remove("dogru","yanlis")}
 function bitir(){if(!bekleyen)return;const f=bekleyen.f;iptal();f()}
-function isaretle(renk,yazi,f){
+function isaretle(renk,yazi,f,sure=700){
   if(bekleyen||!sira.length)return;
   cal(renk==="dogru");
   $("kart").classList.add(renk);$("alt").textContent=yazi;
-  bekleyen={f,id:setTimeout(bitir,700)};
+  bekleyen={f,id:setTimeout(bitir,sure)};
 }
 $("tek").onclick=()=>{kisi=1;goster("donem")};
 $("grup").onclick=()=>goster("grupSec");
@@ -404,7 +438,7 @@ document.querySelectorAll(".geri").forEach(b=>b.onclick=()=>{bitir();dur();rekla
 $("kart").onclick=()=>{
   if(bekleyen)return;
   if(kisi>1&&!turda){if(tur<=10&&sira.length)turBaslat();return}
-  if(sira.length&&!canBitti()){arka=!arka;ciz()}
+  if(kisi>1&&sira.length){arka=!arka;ciz()}
 };
 $("bildim").onclick=()=>{if(bekleyen||!sira.length)return;const deger=ipucuKac?.5:1;isaretle("dogru","Doğru ✓ (+"+(ipucuKac?"0,5":"1")+")",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan+=deger;sonraki()})};
 $("tekrar").onclick=()=>isaretle("yanlis","Yanlış ✗",()=>{const k=sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);if(kisi<2)can--;else oyuncu[kim].puan--;sonraki()});
