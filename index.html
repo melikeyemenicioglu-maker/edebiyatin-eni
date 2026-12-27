@@ -65,6 +65,7 @@ button:focus-visible{outline:4px solid #fff}
 <button id="kart" aria-live="polite"><span id="ana"></span><span id="alt"></span></button>
 <p id="ipucuYazi" aria-live="polite" style="font-weight:700;margin:6px"></p>
 <button id="ipucu">💡 İpucu</button>
+<button id="ipucuReklam" hidden></button>
 <div class="sira" id="secim"><button id="tekrar">✗ Yanlış (−1)</button><button id="bildim">✓ Doğru (+1)</button></div>
 <button id="pas"></button>
 <button id="reklam" hidden></button>
@@ -238,17 +239,31 @@ function cizGrup(){
 // ipucu: önce yazarı tanıtan bilgi, sonra adının baş harfleri
 const IPUCU={"Reşat Nuri Güntekin": "Öğretmenlik ve maarif müfettişliği yaptı; Anadolu’yu ve eğitimi çok işledi.", "Yakup Kadri Karaosmanoğlu": "Fecr-i Âti’den geldi, elçilik yaptı; toplumun değişen dönemlerini anlattı.", "Halide Edip Adıvar": "Sultanahmet mitingindeki konuşmasıyla tanınır; Kurtuluş Savaşı’na katıldı.", "Refik Halit Karay": "Anadolu’yu hikâyeye taşıdı; yıllarca sürgünde yaşadı.", "Ahmet Hamdi Tanpınar": "Yahya Kemal’in öğrencisi; zaman ve rüya temalarının yazarı.", "Ahmet Haşim": "Sembolizmin önemli temsilcisi; akşam ve kızıllık şairi.", "Mehmet Akif Ersoy": "İstiklal Marşı’nın şairi.", "Ömer Seyfettin": "Yeni Lisan hareketinin öncüsü; olay hikâyesinin ustası.", "Memduh Şevket Esendal": "Durum hikâyesinin öncülerinden; diplomatlık ve milletvekilliği yaptı.", "Faruk Nafiz Çamlıbel": "Beş Hececiler’den; memleketçi şiirin güçlü sesi.", "Yahya Kemal Beyatlı": "Aruzla yazdı; İstanbul ve Osmanlı tarihi sevdalısı.", "Tevfik Fikret": "Servet-i Fünûn dergisini yönetti; Aşiyan’da yaşadı.", "Cenap Şahabettin": "Doktor şair; şiirde müzik ve sembolizm.", "Halit Ziya Uşaklıgil": "Batılı anlamda Türk romanının ustası; Servet-i Fünûn romancısı.", "Namık Kemal": "Vatan ve hürriyet şairi.", "Ahmet Mithat Efendi": "“Hâce-i evvel” diye anılır; halk için çok yazdı.", "Recaizade Mahmut Ekrem": "Servet-i Fünûn gençlerinin “üstad”ı.", "Abdülhak Hamit Tarhan": "“Şair-i Âzam” diye anılır.", "Peyami Safa": "Doğu–Batı çatışması ve ruh tahlilleriyle tanınır.", "Sabahattin Ali": "Toplumcu gerçekçi; 1948’de öldürüldü.", "Orhan Kemal": "Çukurova işçilerinin ve küçük insanın yazarı.", "Kemal Tahir": "Köy ve Osmanlı tarihi üzerine yazdı.", "Yaşar Kemal": "Çukurova’yı destansı bir dille anlattı.", "Fuzûlî": "Aşk ve ıstırap şairi.", "Bâkî": "“Sultanü’ş-şuarâ” (şairlerin sultanı).", "Nedîm": "Lale Devri’nin neşeli şairi.", "Şeyh Galip": "Mevlevi şeyhi; Sebk-i Hindî’nin büyük ismi.", "Nâzım Hikmet": "Serbest nazmın öncüsü.", "Necip Fazıl Kısakürek": "“Büyük Doğu” dergisini çıkardı.", "Ziya Gökalp": "Türkçülüğün fikir önderi."};
 let ipucuKart="",ipucuKac=0;
+// bireysel oyunda tur başına 3 ücretsiz ipucu; bitince isteğe bağlı reklamla +3 (en fazla 2 kez)
+const IPUCU_HAK=3,IPUCU_REKLAM=2;
+let ipucuHak=IPUCU_HAK,ipucuReklamHak=IPUCU_REKLAM,ipucuSayac=null;
+function ipucuIptal(){clearInterval(ipucuSayac);ipucuSayac=null}
+function ipucuReklamIzle(){
+  if(ipucuSayac||ipucuHak>0||ipucuReklamHak<1)return;
+  let sn=5;const yaz_=()=>{$("ipucuReklam").textContent="Deneme reklamı… "+sn+" sn"};
+  $("ipucuReklam").disabled=true;yaz_();
+  ipucuSayac=setInterval(()=>{if(--sn>0){yaz_();return}ipucuIptal();ipucuReklamHak--;ipucuHak=IPUCU_HAK;cizIpucu()},1000);
+}
 const basHarf=a=>a.split(" ").map(x=>x[0]+". ").join("").trim();
 const ipuclari=k=>{const a=k.a||k.y;return [IPUCU[a],"Yazarın baş harfleri: "+basHarf(a)].filter(Boolean)};
 function cizIpucu(){
   const k=canBitti()?undefined:sira[0];
-  if(!k){ipucuKart="";$("ipucu").hidden=true;$("ipucuYazi").textContent="";return}
+  if(!k){ipucuKart="";$("ipucu").hidden=true;$("ipucuReklam").hidden=true;$("ipucuYazi").textContent="";return}
   if(anahtar(k)!==ipucuKart){ipucuKart=anahtar(k);ipucuKac=0}
   const l=ipuclari(k),gizli=arka||(kisi>1&&!turda);
   $("ipucuYazi").textContent=gizli?"":l.slice(0,ipucuKac).join("\n");
   $("ipucuYazi").style.whiteSpace="pre-line";
-  $("ipucu").hidden=gizli||ipucuKac>=l.length;
-  $("ipucu").textContent=ipucuKac?"💡 Bir ipucu daha":"💡 İpucu (yarım puan)";
+  const kaldiMi=!gizli&&ipucuKac<l.length,hakYok=kisi<2&&ipucuHak<1;
+  $("ipucu").hidden=!kaldiMi;
+  $("ipucu").disabled=hakYok;
+  $("ipucu").textContent=hakYok?"💡 İpucu hakkın bitti":(ipucuKac?"💡 Bir ipucu daha":"💡 İpucu (yarım puan)")+(kisi<2?" · kalan "+ipucuHak:"");
+  $("ipucuReklam").hidden=!(kaldiMi&&hakYok&&ipucuReklamHak>0);
+  if(!ipucuSayac){$("ipucuReklam").disabled=false;$("ipucuReklam").textContent="▶ Reklam izle, +3 ipucu (kalan "+ipucuReklamHak+")"}
   $("bildim").textContent="✓ Doğru (+"+(ipucuKac?"0,5":"1")+")";
 }
 function ciz(){
@@ -327,7 +342,7 @@ const CAN=5;
 let can=CAN;
 const canBitti=()=>kisi<2&&can<=0;
 // deneme: gerçek reklam yerine 5 saniyelik bekleme (Play sürümünde reklam bağlanacak)
-const HAK=4;
+const HAK=2;
 let reklamHak=HAK,reklamSayac=null;
 function reklamIptal(){clearInterval(reklamSayac);reklamSayac=null}
 function cizReklam(){
@@ -343,7 +358,7 @@ function reklamIzle(){
   reklamSayac=setInterval(()=>{if(--sn>0){yaz_();return}reklamIptal();reklamHak--;can=3;arka=false;ciz()},1000);
 }
 function baslat(){
-  can=CAN;reklamHak=HAK;reklamIptal();
+  can=CAN;reklamHak=HAK;reklamIptal();ipucuHak=IPUCU_HAK;ipucuReklamHak=IPUCU_REKLAM;ipucuIptal();
   ipucuKart="";
   bitir();
   if(mod==="yanlis"&&!yanlislar.length){dur();goster("giris");return}
@@ -385,7 +400,7 @@ function isaretle(renk,yazi,f){
 $("tek").onclick=()=>{kisi=1;goster("donem")};
 $("grup").onclick=()=>goster("grupSec");
 document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{kisi=+b.dataset.n;goster("donem")});
-document.querySelectorAll(".geri").forEach(b=>b.onclick=()=>{bitir();dur();reklamIptal();goster("giris")});
+document.querySelectorAll(".geri").forEach(b=>b.onclick=()=>{bitir();dur();reklamIptal();ipucuIptal();goster("giris")});
 $("kart").onclick=()=>{
   if(bekleyen)return;
   if(kisi>1&&!turda){if(tur<=10&&sira.length)turBaslat();return}
@@ -394,7 +409,8 @@ $("kart").onclick=()=>{
 $("bildim").onclick=()=>{if(bekleyen||!sira.length)return;const deger=ipucuKac?.5:1;isaretle("dogru","Doğru ✓ (+"+(ipucuKac?"0,5":"1")+")",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan+=deger;sonraki()})};
 $("tekrar").onclick=()=>isaretle("yanlis","Yanlış ✗",()=>{const k=sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);if(kisi<2)can--;else oyuncu[kim].puan--;sonraki()});
 $("pas").onclick=()=>{if(bekleyen)return;if(kisi>1)pasKalan--;else oyuncu[kim].pas=0;sira.push(sira.shift());sonraki()};
-$("ipucu").onclick=()=>{if(bekleyen)return;ipucuKac++;cizIpucu()};
+$("ipucu").onclick=()=>{if(bekleyen||(kisi<2&&ipucuHak<1))return;if(kisi<2)ipucuHak--;ipucuKac++;cizIpucu()};
+$("ipucuReklam").onclick=ipucuReklamIzle;
 $("bastan").onclick=baslat;
 $("reklam").onclick=reklamIzle;
 $("gunluk").onclick=()=>{kisi=1;mod="gun";baslat()};
