@@ -334,13 +334,13 @@ function cizReklam(){
   if(reklamSayac)return;
   $("reklam").hidden=!(canBitti()&&reklamHak>0&&sira.length);
   $("reklam").disabled=false;
-  $("reklam").textContent="▶ Reklam izle, +2 can (kalan "+reklamHak+")";
+  $("reklam").textContent="▶ Reklam izle, +3 can (kalan "+reklamHak+")";
 }
 function reklamIzle(){
   if(reklamSayac||!canBitti()||reklamHak<1)return;
   let sn=5;const yaz_=()=>{$("reklam").textContent="Deneme reklamı… "+sn+" sn"};
   $("reklam").disabled=true;yaz_();
-  reklamSayac=setInterval(()=>{if(--sn>0){yaz_();return}reklamIptal();reklamHak--;can=2;arka=false;ciz()},1000);
+  reklamSayac=setInterval(()=>{if(--sn>0){yaz_();return}reklamIptal();reklamHak--;can=3;arka=false;ciz()},1000);
 }
 function baslat(){
   can=CAN;reklamHak=HAK;reklamIptal();
