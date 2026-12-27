@@ -63,6 +63,8 @@ button:focus-visible{outline:4px solid #fff}
 <p id="sure" style="font-size:2.5rem;font-weight:700;margin:4px"></p>
 <p id="durum" aria-live="polite"></p>
 <button id="kart" aria-live="polite"><span id="ana"></span><span id="alt"></span></button>
+<p id="ipucuYazi" aria-live="polite" style="font-weight:700;margin:6px"></p>
+<button id="ipucu">💡 İpucu</button>
 <div class="sira" id="secim"><button id="tekrar">✗ Yanlış (−1)</button><button id="bildim">✓ Doğru (+1)</button></div>
 <button id="pas"></button>
 <button id="bastan">Yeni oyun</button>
@@ -232,6 +234,21 @@ function cizGrup(){
   $("ana").textContent=bitti?(k.length>1?"Berabere: "+k.join(", "):"Kazanan: "+k[0]):ad(kim)+" hazır mı?";
   $("alt").textContent=bitti?"Tekrar oynamak için Yeni oyun’a dokun.":"45 saniyeyi başlatmak için dokun.";
 }
+// ipucu: önce yazarı tanıtan bilgi, sonra adının baş harfleri
+const IPUCU={"Reşat Nuri Güntekin": "Öğretmenlik ve maarif müfettişliği yaptı; Anadolu’yu ve eğitimi çok işledi.", "Yakup Kadri Karaosmanoğlu": "Fecr-i Âti’den geldi, elçilik yaptı; toplumun değişen dönemlerini anlattı.", "Halide Edip Adıvar": "Sultanahmet mitingindeki konuşmasıyla tanınır; Kurtuluş Savaşı’na katıldı.", "Refik Halit Karay": "Anadolu’yu hikâyeye taşıdı; yıllarca sürgünde yaşadı.", "Ahmet Hamdi Tanpınar": "Yahya Kemal’in öğrencisi; zaman ve rüya temalarının yazarı.", "Ahmet Haşim": "Sembolizmin önemli temsilcisi; akşam ve kızıllık şairi.", "Mehmet Akif Ersoy": "İstiklal Marşı’nın şairi.", "Ömer Seyfettin": "Yeni Lisan hareketinin öncüsü; olay hikâyesinin ustası.", "Memduh Şevket Esendal": "Durum hikâyesinin öncülerinden; diplomatlık ve milletvekilliği yaptı.", "Faruk Nafiz Çamlıbel": "Beş Hececiler’den; memleketçi şiirin güçlü sesi.", "Yahya Kemal Beyatlı": "Aruzla yazdı; İstanbul ve Osmanlı tarihi sevdalısı.", "Tevfik Fikret": "Servet-i Fünûn dergisini yönetti; Aşiyan’da yaşadı.", "Cenap Şahabettin": "Doktor şair; şiirde müzik ve sembolizm.", "Halit Ziya Uşaklıgil": "Batılı anlamda Türk romanının ustası; Servet-i Fünûn romancısı.", "Namık Kemal": "Vatan ve hürriyet şairi.", "Ahmet Mithat Efendi": "“Hâce-i evvel” diye anılır; halk için çok yazdı.", "Recaizade Mahmut Ekrem": "Servet-i Fünûn gençlerinin “üstad”ı.", "Abdülhak Hamit Tarhan": "“Şair-i Âzam” diye anılır.", "Peyami Safa": "Doğu–Batı çatışması ve ruh tahlilleriyle tanınır.", "Sabahattin Ali": "Toplumcu gerçekçi; 1948’de öldürüldü.", "Orhan Kemal": "Çukurova işçilerinin ve küçük insanın yazarı.", "Kemal Tahir": "Köy ve Osmanlı tarihi üzerine yazdı.", "Yaşar Kemal": "Çukurova’yı destansı bir dille anlattı.", "Fuzûlî": "Aşk ve ıstırap şairi.", "Bâkî": "“Sultanü’ş-şuarâ” (şairlerin sultanı).", "Nedîm": "Lale Devri’nin neşeli şairi.", "Şeyh Galip": "Mevlevi şeyhi; Sebk-i Hindî’nin büyük ismi.", "Nâzım Hikmet": "Serbest nazmın öncüsü.", "Necip Fazıl Kısakürek": "“Büyük Doğu” dergisini çıkardı.", "Ziya Gökalp": "Türkçülüğün fikir önderi."};
+let ipucuKart="",ipucuKac=0;
+const basHarf=a=>a.split(" ").map(x=>x[0]+". ").join("").trim();
+const ipuclari=k=>{const a=k.a||k.y;return [IPUCU[a],"Yazarın baş harfleri: "+basHarf(a)].filter(Boolean)};
+function cizIpucu(){
+  const k=sira[0];
+  if(!k){ipucuKart="";$("ipucu").hidden=true;$("ipucuYazi").textContent="";return}
+  if(anahtar(k)!==ipucuKart){ipucuKart=anahtar(k);ipucuKac=0}
+  const l=ipuclari(k),gizli=arka||(kisi>1&&!turda);
+  $("ipucuYazi").textContent=gizli?"":l.slice(0,ipucuKac).join("\n");
+  $("ipucuYazi").style.whiteSpace="pre-line";
+  $("ipucu").hidden=gizli||ipucuKac>=l.length;
+  $("ipucu").textContent=ipucuKac?"💡 Bir ipucu daha":"💡 İpucu";
+}
 function ciz(){
   const k=sira[0];
   $("durum").textContent=(k&&kisi>1?"Sıra: "+ad(kim)+". ":"")+bilinen+" / "+toplam+" kart bilindi";
@@ -246,6 +263,7 @@ function ciz(){
   $("alt").textContent=!k?"Tekrar oynamak için Yeni oyun’a dokun.":arka?k.e:k.t+(k.a?" (eseri ve yazarı görmek için dokun)":" (yazarı görmek için dokun)");
   if(kisi>1)cizGrup();
   else if(!k&&mod==="gun"&&toplam){gunBitti=gunTarih;yaz("eni-gun",gunBitti);$("ana").textContent="Bugünlük tamam! 🎉";$("alt").textContent="Yarın yeni 10 kart seni bekliyor."}
+  cizIpucu();
 }
 // cihazda saklanan bilgiler (depolama kapalıysa oyun yine çalışır)
 const oku=(a,v)=>{try{const x=JSON.parse(localStorage.getItem(a));return x===null?v:x}catch(e){return v}};
@@ -303,6 +321,7 @@ function cal(dogru){
   }catch(e){}
 }
 function baslat(){
+  ipucuKart="";
   bitir();
   if(mod==="yanlis"&&!yanlislar.length){dur();goster("giris");return}
   if(mod==="yanlis")tum=[...yanlislar];
@@ -352,6 +371,7 @@ $("kart").onclick=()=>{
 $("bildim").onclick=()=>isaretle("dogru","Doğru ✓",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan++;sonraki()});
 $("tekrar").onclick=()=>isaretle("yanlis","Yanlış ✗",()=>{const k=sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);oyuncu[kim].puan--;sonraki()});
 $("pas").onclick=()=>{if(bekleyen)return;if(kisi>1)pasKalan--;else oyuncu[kim].pas=0;sira.push(sira.shift());sonraki()};
+$("ipucu").onclick=()=>{if(bekleyen)return;ipucuKac++;cizIpucu()};
 $("bastan").onclick=baslat;
 $("gunluk").onclick=()=>{kisi=1;mod="gun";baslat()};
 $("yanlisDeste").onclick=()=>{if(!yanlislar.length)return;kisi=1;mod="yanlis";baslat()};
