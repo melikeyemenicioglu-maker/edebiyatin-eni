@@ -67,6 +67,7 @@ button:focus-visible{outline:4px solid #fff}
 <button id="ipucu">💡 İpucu</button>
 <div class="sira" id="secim"><button id="tekrar">✗ Yanlış (−1)</button><button id="bildim">✓ Doğru (+1)</button></div>
 <button id="pas"></button>
+<button id="reklam" hidden></button>
 <button id="bastan">Yeni oyun</button>
 <button class="geri">Ana sayfa</button>
 </section>
@@ -253,7 +254,7 @@ function cizIpucu(){
 function ciz(){
   const k=canBitti()?undefined:sira[0];
   $("durum").textContent=(k&&kisi>1?"Sıra: "+ad(kim)+". ":"")+bilinen+" / "+toplam+" kart bilindi";
-  $("skor").textContent=oyuncu.map((o,i)=>ad(i)+": "+o.puan.toLocaleString("tr")+" puan").join("\n")+(kisi<2?"\n"+"❤️".repeat(can)+"🖤".repeat(CAN-can):"");
+  $("skor").textContent=oyuncu.map((o,i)=>ad(i)+": "+o.puan.toLocaleString("tr")+" puan").join("\n")+(kisi<2?"\n"+"❤️".repeat(can)+"🖤".repeat(Math.max(0,CAN-can)):"");
   $("kart").classList.toggle("arka",arka);
   $("secim").hidden=!k||!arka;
   $("pas").hidden=!k||arka||kisi<2;
@@ -265,7 +266,7 @@ function ciz(){
   $("alt").textContent=!k?"Tekrar oynamak için Yeni oyun’a dokun.":arka?k.e:k.t+(k.a?" (eseri ve yazarı görmek için dokun)":" (yazarı görmek için dokun)");
   if(kisi>1)cizGrup();
   else if(!k&&mod==="gun"&&toplam&&!canBitti()){gunBitti=gunTarih;yaz("eni-gun",gunBitti);$("ana").textContent="Bugünlük tamam! 🎉";$("alt").textContent="Yarın yeni 20 kart seni bekliyor."}
-  cizIpucu();
+  cizIpucu();cizReklam();
 }
 // cihazda saklanan bilgiler (depolama kapalıysa oyun yine çalışır)
 const oku=(a,v)=>{try{const x=JSON.parse(localStorage.getItem(a));return x===null?v:x}catch(e){return v}};
@@ -325,8 +326,24 @@ function cal(dogru){
 const CAN=5;
 let can=CAN;
 const canBitti=()=>kisi<2&&can<=0;
+// deneme: gerçek reklam yerine 5 saniyelik bekleme (Play sürümünde reklam bağlanacak)
+const HAK=4;
+let reklamHak=HAK,reklamSayac=null;
+function reklamIptal(){clearInterval(reklamSayac);reklamSayac=null}
+function cizReklam(){
+  if(reklamSayac)return;
+  $("reklam").hidden=!(canBitti()&&reklamHak>0&&sira.length);
+  $("reklam").disabled=false;
+  $("reklam").textContent="▶ Reklam izle, +2 can (kalan "+reklamHak+")";
+}
+function reklamIzle(){
+  if(reklamSayac||!canBitti()||reklamHak<1)return;
+  let sn=5;const yaz_=()=>{$("reklam").textContent="Deneme reklamı… "+sn+" sn"};
+  $("reklam").disabled=true;yaz_();
+  reklamSayac=setInterval(()=>{if(--sn>0){yaz_();return}reklamIptal();reklamHak--;can=2;arka=false;ciz()},1000);
+}
 function baslat(){
-  can=CAN;
+  can=CAN;reklamHak=HAK;reklamIptal();
   ipucuKart="";
   bitir();
   if(mod==="yanlis"&&!yanlislar.length){dur();goster("giris");return}
@@ -368,7 +385,7 @@ function isaretle(renk,yazi,f){
 $("tek").onclick=()=>{kisi=1;goster("donem")};
 $("grup").onclick=()=>goster("grupSec");
 document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{kisi=+b.dataset.n;goster("donem")});
-document.querySelectorAll(".geri").forEach(b=>b.onclick=()=>{bitir();dur();goster("giris")});
+document.querySelectorAll(".geri").forEach(b=>b.onclick=()=>{bitir();dur();reklamIptal();goster("giris")});
 $("kart").onclick=()=>{
   if(bekleyen)return;
   if(kisi>1&&!turda){if(tur<=10&&sira.length)turBaslat();return}
@@ -379,6 +396,7 @@ $("tekrar").onclick=()=>isaretle("yanlis","Yanlış ✗",()=>{const k=sira.shift
 $("pas").onclick=()=>{if(bekleyen)return;if(kisi>1)pasKalan--;else oyuncu[kim].pas=0;sira.push(sira.shift());sonraki()};
 $("ipucu").onclick=()=>{if(bekleyen)return;ipucuKac++;cizIpucu()};
 $("bastan").onclick=baslat;
+$("reklam").onclick=reklamIzle;
 $("gunluk").onclick=()=>{kisi=1;mod="gun";baslat()};
 $("yanlisDeste").onclick=()=>{if(!yanlislar.length)return;kisi=1;mod="yanlis";baslat()};
 $("ses").onclick=()=>{sesAcik=!sesAcik;yaz("eni-ses",sesAcik);anaSayfa();cal(true)};
