@@ -247,12 +247,13 @@ function cizIpucu(){
   $("ipucuYazi").textContent=gizli?"":l.slice(0,ipucuKac).join("\n");
   $("ipucuYazi").style.whiteSpace="pre-line";
   $("ipucu").hidden=gizli||ipucuKac>=l.length;
-  $("ipucu").textContent=ipucuKac?"💡 Bir ipucu daha":"💡 İpucu";
+  $("ipucu").textContent=ipucuKac?"💡 Bir ipucu daha":"💡 İpucu (yarım puan)";
+  $("bildim").textContent="✓ Doğru (+"+(ipucuKac?"0,5":"1")+")";
 }
 function ciz(){
   const k=sira[0];
   $("durum").textContent=(k&&kisi>1?"Sıra: "+ad(kim)+". ":"")+bilinen+" / "+toplam+" kart bilindi";
-  $("skor").textContent=oyuncu.map((o,i)=>ad(i)+": "+o.puan+" puan").join("\n");
+  $("skor").textContent=oyuncu.map((o,i)=>ad(i)+": "+o.puan.toLocaleString("tr")+" puan").join("\n");
   $("kart").classList.toggle("arka",arka);
   $("secim").hidden=!k||!arka;
   $("pas").hidden=!k||arka;
@@ -368,7 +369,7 @@ $("kart").onclick=()=>{
   if(kisi>1&&!turda){if(tur<=10&&sira.length)turBaslat();return}
   if(sira.length){arka=!arka;ciz()}
 };
-$("bildim").onclick=()=>isaretle("dogru","Doğru ✓",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan++;sonraki()});
+$("bildim").onclick=()=>{if(bekleyen||!sira.length)return;const deger=ipucuKac?.5:1;isaretle("dogru","Doğru ✓ (+"+(ipucuKac?"0,5":"1")+")",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan+=deger;sonraki()})};
 $("tekrar").onclick=()=>isaretle("yanlis","Yanlış ✗",()=>{const k=sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);oyuncu[kim].puan--;sonraki()});
 $("pas").onclick=()=>{if(bekleyen)return;if(kisi>1)pasKalan--;else oyuncu[kim].pas=0;sira.push(sira.shift());sonraki()};
 $("ipucu").onclick=()=>{if(bekleyen)return;ipucuKac++;cizIpucu()};
