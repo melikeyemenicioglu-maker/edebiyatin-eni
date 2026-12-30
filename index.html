@@ -16,7 +16,7 @@ body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,Roboto,sans-
 main{max-width:420px;margin:auto;padding:20px;text-align:center}
 h1{font:700 2rem Georgia,serif;margin:8px 0 24px}
 h2{font-size:1.2rem}
-button{font:600 1rem system-ui,sans-serif;width:100%;margin:6px 0;padding:15px;border:2px solid var(--ink);border-radius:12px;background:var(--kart);color:var(--ink);cursor:pointer}
+button{font:600 1rem system-ui,sans-serif;width:100%;margin:6px 0;padding:15px;border:2px solid var(--ink);border-radius:12px;background:var(--kart);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:disabled{opacity:.55;cursor:default}
 button:focus-visible{outline:4px solid #fff}
 #kart{min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:16px;box-shadow:0 6px 0 var(--ink)}
@@ -31,6 +31,10 @@ button:focus-visible{outline:4px solid #fff}
 #secenekler button.yanlis{background:#ff6b6b}
 #kart.kisa{min-height:190px}
 #kart.yanlis{background:#ff6b6b}
+#secenekler button.dogru::before{content:"✓ "}
+#secenekler button.yanlis::before{content:"✗ "}
+section:focus{outline:0}
+@media(max-height:700px){#kart{min-height:220px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -47,9 +51,9 @@ button:focus-visible{outline:4px solid #fff}
 <button id="ses" class="geri"></button>
 </section>
 <section id="grupSec" hidden>
-<h2>Kaç kişilik?</h2>
-<button data-n="2">2 kişilik</button>
-<button data-n="4">4 kişilik</button>
+<h2>Kaç grup?</h2>
+<button data-n="2">2 grup</button>
+<button data-n="4">4 grup</button>
 <button class="geri">Ana sayfa</button>
 </section>
 <section id="donem" hidden>
@@ -59,7 +63,7 @@ button:focus-visible{outline:4px solid #fff}
 </section>
 <section id="turSec" hidden>
 <h2 id="turBaslik">Tür seç</h2>
-<p>Bireysel oyunda rastgele en fazla 30 kart gelir.</p>
+<p id="turNot">Bireysel oyunda rastgele en fazla 30 kart gelir.</p>
 <div id="turler"></div>
 <button class="geri">Ana sayfa</button>
 </section>
@@ -84,18 +88,17 @@ const veri={
 "Ömer Seyfettin":["Bomba|Hikâye","Yüksek Ökçeler|Hikâye","Gizli Mabet|Hikâye","Falaka|Hikâye","Beyaz Lale|Hikâye","Harem|Hikâye","Efruz Bey|Roman"],
 "Ziya Gökalp":["Kızıl Elma|Şiir","Yeni Hayat|Şiir","Türkçülüğün Esasları|Fikir yazısı"],
 "Mehmet Emin Yurdakul":["Türkçe Şiirler|Şiir","Türk Sazı|Şiir"],
-"Ali Canip Yöntem":["Geçtiğim Yol|Şiir"],
+"Ali Canip Yöntem":["Geçtiğim Yol|Şiir","Millî Edebiyat Meselesi ve Cenap Beyle Münakaşalarım|İnceleme"],
 "Yakup Kadri Karaosmanoğlu":["Kiralık Konak|Roman","Nur Baba|Roman","Hüküm Gecesi|Roman","Sodom ve Gomore|Roman","Yaban|Roman","Ankara|Roman","Bir Sürgün|Roman","Panorama|Roman","Hep O Şarkı|Roman","Bir Serencam|Hikâye","Rahmet|Hikâye","Millî Savaş Hikâyeleri|Hikâye","Erenlerin Bağından|Mensur şiir","Okun Ucundan|Mensur şiir","Nirvana|Tiyatro","Veda|Tiyatro","Sağanak|Tiyatro","Mağara|Tiyatro","Anamın Kitabı|Anı","Zoraki Diplomat|Anı","Politikada 45 Yıl|Anı","Vatan Yolunda|Anı","Gençlik ve Edebiyat Hatıraları|Anı","Ahmet Haşim|Monografi","Atatürk|Monografi","Ergenekon|Makale","Alp Dağları’ndan|Deneme"],
 "Halide Edip Adıvar":["Heyula|Roman","Raik’in Annesi|Roman","Seviye Talip|Roman","Handan|Roman","Yeni Turan|Roman","Son Eseri|Roman","Mev’ut Hüküm|Roman","Ateşten Gömlek|Roman","Vurun Kahpeye|Roman","Kalp Ağrısı|Roman","Zeyno’nun Oğlu|Roman","Sinekli Bakkal|Roman","Yolpalas Cinayeti|Roman","Tatarcık|Roman","Sonsuz Panayır|Roman","Döner Ayna|Roman","Akile Hanım Sokağı|Roman","Kerim Usta’nın Oğlu|Roman","Sevda Sokağı Komedyası|Roman","Çaresaz|Roman","Hayat Parçaları|Roman","Harap Mabetler|Hikâye","Dağa Çıkan Kurt|Hikâye","Kenan Çobanları|Tiyatro","Maske ve Ruh|Tiyatro","Türk’ün Ateşle İmtihanı|Anı","Mor Salkımlı Ev|Anı","İngiliz Edebiyatı Tarihi|İnceleme","Türkiye’de Şark-Garp ve Amerikan Tesirleri|İnceleme"],
 "Reşat Nuri Güntekin":["Harabelerin Çiçeği|Roman","Gizli El|Roman","Çalıkuşu|Roman","Damga|Roman","Dudaktan Kalbe|Roman","Akşam Güneşi|Roman","Bir Kadın Düşmanı|Roman","Yeşil Gece|Roman","Acımak|Roman","Yaprak Dökümü|Roman","Kızılcık Dalları|Roman","Gökyüzü|Roman","Eski Hastalık|Roman","Ateş Gecesi|Roman","Değirmen|Roman","Miskinler Tekkesi|Roman","Kavak Yelleri|Roman","Son Sığınak|Roman","Kan Davası|Roman","Eski Ahbap|Hikâye","Tanrı Misafiri|Hikâye","Sönmüş Yıldızlar|Hikâye","Leyla ile Mecnun|Hikâye","Olağan İşler|Hikâye","Hançer|Tiyatro","Eski Rüya|Tiyatro","Taş Parçası|Tiyatro","Balıkesir Muhasebecisi|Tiyatro","Tanrıdağı Ziyafeti|Tiyatro","İstiklal|Tiyatro","Hülleci|Tiyatro","Anadolu Notları|Gezi yazısı"],
 "Refik Halit Karay":["Memleket Hikâyeleri|Hikâye","Gurbet Hikâyeleri|Hikâye","Sürgün|Roman","İstanbul’un İç Yüzü|Roman","Nilgün|Roman","Bugünün Saraylısı|Roman"],
 "Faruk Nafiz Çamlıbel":["Han Duvarları|Şiir","Canavar|Tiyatro"],
-"Yusuf Ziya Ortaç":["Binnaz|Tiyatro","Portreler|Portre"],
-"Ruşen Eşref Ünaydın":["Diyorlar ki|Röportaj"],
+"Yusuf Ziya Ortaç":["Binnaz|Tiyatro","Bir Varmış Bir Yokmuş: Portreler|Portre"],
+"Ruşen Eşref Ünaydın":["Diyorlar ki|Mülakat"],
 "Falih Rıfkı Atay":["Zeytindağı|Anı","Çankaya|Anı"],
 "Aka Gündüz":["Dikmen Yıldızı|Roman"],
 "Ebubekir Hazım Tepeyran":["Küçük Paşa|Roman"],
-"Mithat Cemal Kuntay":["Üç İstanbul|Roman"],
 "Hamdullah Suphi Tanrıöver":["Dağ Yolu|Hitabet","Günebakan|Hitabet"]
 };
 Object.entries({
@@ -104,8 +107,8 @@ Object.entries({
 "Faruk Nafiz Çamlıbel":"Gönülden Gönüle|Şiir;Dinle Neyden|Şiir;Çoban Çeşmesi|Şiir;Bir Ömür Böyle Geçti|Şiir;Akın|Tiyatro;Yayla Kartalı|Tiyatro",
 "Yusuf Ziya Ortaç":"Akından Akına|Şiir;Cenk Ufukları|Şiir;Nikâhta Keramet|Tiyatro",
 "Halit Fahri Ozansoy":"Baykuş|Tiyatro;Cenk Duyguları|Şiir",
-"Enis Behiç Koryürek":"Miras|Şiir;Güneşin Ölümü|Şiir",
-"Orhan Seyfi Orhon":"Fırtına ve Kar|Şiir;Gönülden Sesler|Şiir",
+"Enis Behiç Koryürek":"Miras|Şiir;Güneşin Ölümü|Şiir;Varidât-ı Süleyman Çelebi|Şiir",
+"Orhan Seyfi Orhon":"Fırtına ve Kar|Şiir;Gönülden Sesler|Şiir;Peri Kızı ile Çoban Hikâyesi|Manzum hikâye",
 "Mehmet Akif Ersoy":"Safahat|Şiir",
 "Ömer Seyfettin":"Kaşağı|Hikâye;Forsa|Hikâye;Pembe İncili Kaftan|Hikâye",
 "Aka Gündüz":"Türk Kalbi|Hikâye;İki Süngü Arasında|Roman",
@@ -117,7 +120,7 @@ const D={
 "Geçiş Dönemi Ürünleri":"Kutadgu Bilig|Mesnevi|Yusuf Has Hacib;Divânu Lügati’t-Türk|Sözlük|Kaşgarlı Mahmud;Atabetü’l-Hakayık|Öğüt kitabı|Edip Ahmet Yükneki;Divan-ı Hikmet|Şiir|Ahmet Yesevi",
 "Halk Edebiyatı":"Risaletü’n-Nushiyye|Mesnevi|Yunus Emre;Makalat|Düzyazı|Hacı Bektaş Veli;Budalaname|Düzyazı|Kaygusuz Abdal;Müzekki’n-Nüfus|Düzyazı|Eşrefoğlu Rumi;Dostlar Beni Hatırlasın|Şiir|Âşık Veysel",
 "Divan Edebiyatı":"Leyla vü Mecnun|Mesnevi|Fuzûlî;Şikâyetname|Mektup|Fuzûlî;Kanuni Mersiyesi|Mersiye|Bâkî;Siham-ı Kaza|Hiciv|Nef’i;Hayriye|Mesnevi|Nabi;Hüsn ü Aşk|Mesnevi|Şeyh Galip;Harname|Mesnevi|Şeyhi;Vesiletü’n-Necat|Mevlit|Süleyman Çelebi;Tazarruname|Süslü nesir|Sinan Paşa;Cihannüma|Coğrafya|Kâtip Çelebi;Seyahatname|Gezi yazısı|Evliya Çelebi;Muhakemetü’l-Lugateyn|Dil incelemesi|Ali Şir Nevai",
-"Tanzimat":"Şair Evlenmesi|Tiyatro|Şinasi;İntibah|Roman|Namık Kemal;Cezmi|Roman|Namık Kemal;Vatan yahut Silistre|Tiyatro|Namık Kemal;Gülnihal|Tiyatro|Namık Kemal;Harabat|Antoloji|Ziya Paşa;Zafername|Hiciv|Ziya Paşa;Felatun Bey ile Rakım Efendi|Roman|Ahmet Mithat Efendi;Letaif-i Rivayat|Hikâye|Ahmet Mithat Efendi;Taaşşuk-ı Talat ve Fitnat|Roman|Şemsettin Sami;Araba Sevdası|Roman|Recaizade Mahmut Ekrem;Sergüzeşt|Roman|Samipaşazade Sezai;Küçük Şeyler|Hikâye|Samipaşazade Sezai;Karabibik|Uzun hikâye|Nabizade Nazım;Zehra|Roman|Nabizade Nazım;Makber|Şiir|Abdülhak Hamit Tarhan;Eşber|Tiyatro|Abdülhak Hamit Tarhan",
+"Tanzimat":"Şair Evlenmesi|Tiyatro|Şinasi;İntibah|Roman|Namık Kemal;Cezmi|Roman|Namık Kemal;Vatan yahut Silistre|Tiyatro|Namık Kemal;Gülnihal|Tiyatro|Namık Kemal;Harabat|Antoloji|Ziya Paşa;Zafername|Hiciv|Ziya Paşa;Felatun Bey ile Rakım Efendi|Roman|Ahmet Mithat Efendi;Letaif-i Rivayat|Hikâye|Ahmet Mithat Efendi;Taaşşuk-ı Talat ve Fitnat|Roman|Şemsettin Sami;Kamus-ı Türkî|Sözlük|Şemsettin Sami;Araba Sevdası|Roman|Recaizade Mahmut Ekrem;Sergüzeşt|Roman|Samipaşazade Sezai;Küçük Şeyler|Hikâye|Samipaşazade Sezai;Karabibik|Uzun hikâye|Nabizade Nazım;Zehra|Roman|Nabizade Nazım;Makber|Şiir|Abdülhak Hamit Tarhan;Eşber|Tiyatro|Abdülhak Hamit Tarhan",
 "Servetifünun":"Rübab-ı Şikeste|Şiir|Tevfik Fikret;Haluk’un Defteri|Şiir|Tevfik Fikret;Hac Yolunda|Gezi yazısı|Cenap Şahabettin;Mai ve Siyah|Roman|Halit Ziya Uşaklıgil;Aşk-ı Memnu|Roman|Halit Ziya Uşaklıgil;Kırık Hayatlar|Roman|Halit Ziya Uşaklıgil;Eylül|Roman|Mehmet Rauf;Siyah İnciler|Mensur şiir|Mehmet Rauf;Hayal İçinde|Roman|Hüseyin Cahit Yalçın",
 "Fecr-i Ati":"Göl Saatleri|Şiir|Ahmet Haşim;Piyale|Şiir|Ahmet Haşim;Bize Göre|Fıkra|Ahmet Haşim;Frankfurt Seyahatnamesi|Gezi yazısı|Ahmet Haşim;Ruh-ı Bîkayd|Şiir|Tahsin Nahit",
 "Cumhuriyet Dönemi":"Huzur|Roman|Ahmet Hamdi Tanpınar;Saatleri Ayarlama Enstitüsü|Roman|Ahmet Hamdi Tanpınar;Beş Şehir|Deneme|Ahmet Hamdi Tanpınar;Dokuzuncu Hariciye Koğuşu|Roman|Peyami Safa;Fatih-Harbiye|Roman|Peyami Safa;Kuyucaklı Yusuf|Roman|Sabahattin Ali;Kürk Mantolu Madonna|Roman|Sabahattin Ali;Semaver|Hikâye|Sait Faik Abasıyanık;Bereketli Topraklar Üzerinde|Roman|Orhan Kemal;İnce Memed|Roman|Yaşar Kemal;Devlet Ana|Roman|Kemal Tahir;Küçük Ağa|Roman|Tarık Buğra;Tutunamayanlar|Roman|Oğuz Atay;Çile|Şiir|Necip Fazıl Kısakürek;Bir Adam Yaratmak|Tiyatro|Necip Fazıl Kısakürek;Kendi Gök Kubbemiz|Şiir|Yahya Kemal Beyatlı;Günlerin Getirdiği|Deneme|Nurullah Ataç;Keşanlı Ali Destanı|Tiyatro|Haldun Taner"
@@ -125,43 +128,43 @@ const D={
 Object.entries({
 "Tercüme-i Manzume|Şiir":"Şinasi","Müntehabat-ı Eş’ar|Şiir":"Şinasi",
 "Eş’ar-ı Ziya|Şiir":"Ziya Paşa",
-"Nağme-i Seher;Yadigâr-ı Şebâb;Zemzeme;Pejmürde;Nijad Ekrem|Şiir":"Recaizade Mahmut Ekrem",
-"Afife Anjelik;Çok Bilen Çok Yanılır;Vuslat;Atala|Tiyatro":"Recaizade Mahmut Ekrem",
-"Sahra;Ölü;Hacle;Divaneliklerim yahut Belde;Bir Sefilenin Hasbıhali;Bâlâ’dan Bir Ses;Validem|Şiir":"Abdülhak Hamit Tarhan",
+"Nağme-i Seher;Yadigâr-ı Şebâb;Zemzeme|Şiir":"Recaizade Mahmut Ekrem","Pejmürde;Nijad Ekrem|Şiir ve düzyazı":"Recaizade Mahmut Ekrem","Atala|Tiyatro uyarlaması":"Recaizade Mahmut Ekrem",
+"Afife Anjelik;Çok Bilen Çok Yanılır;Vuslat|Tiyatro":"Recaizade Mahmut Ekrem",
+"Sahra;Ölü;Hacle;Divaneliklerim yahut Belde;Bâlâ’dan Bir Ses;Validem|Şiir":"Abdülhak Hamit Tarhan",
 "Nesteren|Tiyatro":"Abdülhak Hamit Tarhan",
-"Ateşpare;Şerare;Fürûzan;Yadigâr-ı Naci;Sümbüle|Şiir":"Muallim Naci",
+"Ateşpare;Şerare;Fürûzan;Yadigâr-ı Naci|Şiir":"Muallim Naci","Sümbüle|Şiir ve düzyazı":"Muallim Naci",
 "Akif Bey;Zavallı Çocuk;Kara Belâ;Celâleddin Harzemşah|Tiyatro":"Namık Kemal",
 "Zor Nikâhı;Zoraki Tabib;Tabib-i Aşk;Merâkî;Dekbazlık|Tiyatro uyarlaması":"Ahmet Vefik Paşa",
-"Eyvah;Çengi;Çerkez Özdenler;Açıkbaş|Tiyatro":"Ahmet Mithat Efendi",
+"Eyvah;Çengi yahut Daniş Çelebi;Çerkez Özdenler;Açıkbaş|Tiyatro":"Ahmet Mithat Efendi",
 "Dünyaya İkinci Geliş;Jön Türk;Yeniçeriler;Paris’te Bir Türk;Henüz On Yedi Yaşında;Dürdane Hanım;Müşahedat;Yeryüzünde Bir Melek;Süleyman Muslî;Karnaval;Acaib-i Âlem;Vah;Hayret;Demir Bey;Taaffüf|Roman":"Ahmet Mithat Efendi",
 "Yadigârlarım;Haspa;Zavallı Kız;Bir Hatıra;Sevda;Hâlâ Güzel;Seyyie-i Tesamüh|Hikâye":"Nabizade Nazım",
 "Turfanda mı yoksa Turfa mı|Roman":"Mizancı Murat",
-"Hayal ve Hakikat|Roman":"Fatma Aliye Hanım"
+"Muhâdarât;Ûdî;Refet;Hayal ve Hakikat|Roman":"Fatma Aliye Hanım"
 }).forEach(([k,y])=>{const[es,t]=k.split("|");D["Tanzimat"]+=es.split(";").map(e=>";"+e+"|"+t+"|"+y).join("")});
 veri["Musahipzade Celal"].push("Köprülüler|Tiyatro","Yedekçi|Tiyatro","Fermanlı Deli Hazretleri|Tiyatro","Bir Kavuk Devrildi|Tiyatro");
 veri["İbnürrefik Ahmet Nuri Sekizinci"]=["Ceza Kanunu|Tiyatro","Hisse-i Şâyia|Tiyatro","Sekizinci|Tiyatro"];
 const ek=(d,o)=>Object.entries(o).forEach(([y,v])=>v.split(";").forEach(g=>{const[t,es]=g.split("=");es.split("/").forEach(e=>D[d]+=";"+e+"|"+t+"|"+y)}));
-ek("Halk Edebiyatı",{"Âşık Ali İzzet Özkan":"Şiir=Mühür Gözlüm","Kaygusuz Abdal":"Düzyazı=Kitâb-ı Miglâte/Vücudnâme/Dilgüşâ/Saraynâme","Erzurumlu İbrahim Hakkı":"Ansiklopedik eser=Marifetnâme","Abdurrahim Karakoç":"Şiir=Hasan’a Mektuplar"});
-ek("Divan Edebiyatı",{"Mevlana":"Mesnevi=Mesnevî;Şiir=Divân-ı Kebîr;Düzyazı=Fîhi Mâfîh/Mecâlis-i Seb’a","Sultan Veled":"Mesnevi=Velednâme/Rebâbnâme/İntihânâme;Düzyazı=Maarif","Gülşehri":"Mesnevi=Mantıku’t-Tayr/Feleknâme","Ahmedî":"Mesnevi=İskendernâme/Cemşîd ü Hurşîd","Âşık Paşa":"Mesnevi=Garipname/Fakrnâme","Ali Şir Nevai":"Tezkire=Mecalisü’n-Nefais","Fuzûlî":"Mesnevi=Beng ü Bâde;Düzyazı=Hadikatü’s-Süedâ","Taşlıcalı Yahya":"Mersiye=Şehzade Mustafa Mersiyesi","Keçecizade İzzet Molla":"Mesnevi=Mihnet-i Keşân/Gülşen-i Aşk","Sehi Bey":"Tezkire=Heşt Behişt","Seydi Ali Reis":"Gezi=Mir’âtü’l-Memâlik"});
-ek("Servetifünun",{"Tevfik Fikret":"Şiir=Şermin","Cenap Şahabettin":"Şiir=Tâmât;Düzyazı=Evrâk-ı Eyyâm/Nesr-i Harp/Nesr-i Sulh","Süleyman Nazif":"Şiir=Gizli Figanlar/Firak-ı Irak","Mehmet Rauf":"Hikâye=Aşıkane/Son Emel/Pervaneler Gibi","Hüseyin Cahit Yalçın":"Hikâye=Hayat-ı Muhayyel/Niçin Aldatırlarmış","Halit Ziya Uşaklıgil":"Roman=Sefile/Nemide/Ferdi ve Şürekâsı/Bir Ölünün Defteri/Nesl-i Ahir;Hikâye=Solgun Demet/Onu Beklerken","Hüseyin Rahmi Gürpınar (bağımsız)":"Roman=Şık/Şıpsevdi/Mürebbiye/Gulyabani;Hikâye=Kadınlar Vaizi"});
-ek("Cumhuriyet Dönemi",{"Peyami Safa":"Roman=Sözde Kızlar/Yalnızız/Matmazel Noraliya’nın Koltuğu","Ahmet Hamdi Tanpınar":"Roman=Mahur Beste;Hikâye=Yaz Yağmuru","Tarık Buğra":"Roman=Osmancık;Hikâye=Oğlumuz","Orhan Kemal":"Roman=Murtaza/Baba Evi/Hanımın Çiftliği;Hikâye=Ekmek Kavgası/72. Koğuş","Yaşar Kemal":"Roman=Yılanı Öldürseler/Teneke","Kemal Tahir":"Roman=Yorgun Savaşçı/Rahmet Yolları Kesti/Esir Şehrin İnsanları","Sabahattin Ali":"Roman=İçimizdeki Şeytan","Memduh Şevket Esendal":"Roman=Ayaşlı ve Kiracıları","Yusuf Atılgan":"Roman=Aylak Adam/Anayurt Oteli","Ahmet Kutsi Tecer":"Şiir=Tüm Şiirleri","Kemalettin Kamu":"Şiir=Gurbet/Bingöl Çobanları","Arif Nihat Asya":"Şiir=Bir Bayrak Rüzgâr Bekliyor","Cahit Sıtkı Tarancı":"Şiir=Otuz Beş Yaş/Düşten Güzel","Fazıl Hüsnü Dağlarca":"Şiir=Çocuk ve Allah","Behçet Necatigil":"Şiir=Kapalı Çarşı/Evler","Nâzım Hikmet":"Şiir=835 Satır/Memleketimden İnsan Manzaraları","Attilâ İlhan":"Şiir=Sisler Bulvarı/Ben Sana Mecburum","Turgut Uyar":"Şiir=Dünyanın En Güzel Arabistanı","Edip Cansever":"Şiir=Yerçekimli Karanfil","Cemal Süreya":"Şiir=Üvercinka","Sezai Karakoç":"Şiir=Monna Rosa/Hızırla Kırk Saat","İsmet Özel":"Şiir=Erbain","Melih Cevdet Anday":"Tiyatro=Mikado’nun Çöpleri","Turan Oflazoğlu":"Tiyatro=Deli İbrahim/Kösem Sultan","Turgut Özakman":"Tiyatro=Fehim Paşa Konağı","Cevat Fehmi Başkut":"Tiyatro=Paydos/Buzlar Çözülmeden","Necati Cumalı":"Tiyatro=Boş Beşik;Hikâye=Susuz Yaz","Adalet Ağaoğlu":"Hikâye=Yüksek Gerilim","Füruzan":"Hikâye=Parasız Yatılı","Mustafa Kutlu":"Hikâye=Uzun Hikâye/Ya Tahammül Ya Sefer","Oğuz Atay":"Hikâye=Korkuyu Beklerken","Ruşen Eşref Ünaydın":"Mülakat=Anafartalar Kumandanı Mustafa Kemal ile Mülâkat"});
+ek("Halk Edebiyatı",{"Âşık Ali İzzet Özkan":"Şiir=Mühür Gözlüm","Kaygusuz Abdal":"Düzyazı=Kitâb-ı Miglâte/Vücudnâme;Manzum-mensur karışık=Dilgüşâ/Saraynâme","Erzurumlu İbrahim Hakkı":"Ansiklopedik eser=Marifetnâme","Abdurrahim Karakoç":"Şiir=Hasan’a Mektuplar"});
+ek("Divan Edebiyatı",{"Mevlana":"Mesnevi=Mesnevî;Şiir=Divân-ı Kebîr;Düzyazı=Fîhi Mâfîh/Mecâlis-i Seb’a","Sultan Veled":"Mesnevi=Velednâme/Rebâbnâme/İntihânâme;Düzyazı=Maarif","Gülşehri":"Mesnevi=Mantıku’t-Tayr/Feleknâme","Ahmedî":"Mesnevi=İskendernâme/Cemşîd ü Hurşîd","Âşık Paşa":"Mesnevi=Garipname/Fakrnâme","Ali Şir Nevai":"Tezkire=Mecalisü’n-Nefais","Fuzûlî":"Mesnevi=Beng ü Bâde;Düzyazı=Hadikatü’s-Süedâ","Taşlıcalı Yahya":"Mersiye=Şehzade Mustafa Mersiyesi;Mesnevi=Şâh u Gedâ/Gencîne-i Râz","Keçecizade İzzet Molla":"Mesnevi=Mihnet-i Keşân/Gülşen-i Aşk","Sehi Bey":"Tezkire=Heşt Behişt","Seydi Ali Reis":"Gezi yazısı=Mir’âtü’l-Memâlik"});
+ek("Servetifünun",{"Tevfik Fikret":"Şiir=Şermin","Cenap Şahabettin":"Şiir=Tâmât;Düzyazı=Evrâk-ı Eyyâm/Nesr-i Harp/Nesr-i Sulh","Süleyman Nazif":"Şiir=Gizli Figanlar/Firak-ı Irak","Mehmet Rauf":"Hikâye=Âşıkane/Son Emel/Pervaneler Gibi","Hüseyin Cahit Yalçın":"Hikâye=Hayat-ı Muhayyel/Niçin Aldatırlarmış","Halit Ziya Uşaklıgil":"Roman=Sefile/Nemide/Ferdi ve Şürekâsı/Bir Ölünün Defteri/Nesl-i Ahir;Hikâye=Solgun Demet/Onu Beklerken","Hüseyin Rahmi Gürpınar":"Roman=Şık/Şıpsevdi/Mürebbiye/Gulyabani;Hikâye=Kadınlar Vaizi"});
+ek("Cumhuriyet Dönemi",{"Peyami Safa":"Roman=Sözde Kızlar/Yalnızız/Matmazel Noraliya’nın Koltuğu","Ahmet Hamdi Tanpınar":"Roman=Mahur Beste;Hikâye=Yaz Yağmuru","Tarık Buğra":"Roman=Osmancık;Hikâye=Oğlumuz","Orhan Kemal":"Roman=Murtaza/Baba Evi/Hanımın Çiftliği;Hikâye=Ekmek Kavgası/72. Koğuş","Yaşar Kemal":"Roman=Yılanı Öldürseler/Teneke","Kemal Tahir":"Roman=Yorgun Savaşçı/Rahmet Yolları Kesti/Esir Şehrin İnsanları","Sabahattin Ali":"Roman=İçimizdeki Şeytan","Memduh Şevket Esendal":"Roman=Ayaşlı ve Kiracıları","Yusuf Atılgan":"Roman=Aylak Adam/Anayurt Oteli","Ahmet Kutsi Tecer":"Şiir=Orda Bir Köy Var Uzakta","Kemalettin Kamu":"Şiir=Gurbet/Bingöl Çobanları","Arif Nihat Asya":"Şiir=Bir Bayrak Rüzgâr Bekliyor","Cahit Sıtkı Tarancı":"Şiir=Otuz Beş Yaş/Düşten Güzel","Fazıl Hüsnü Dağlarca":"Şiir=Çocuk ve Allah","Behçet Necatigil":"Şiir=Kapalı Çarşı/Evler","Nâzım Hikmet":"Şiir=835 Satır/Memleketimden İnsan Manzaraları","Attilâ İlhan":"Şiir=Sisler Bulvarı/Ben Sana Mecburum","Turgut Uyar":"Şiir=Dünyanın En Güzel Arabistanı","Edip Cansever":"Şiir=Yerçekimli Karanfil","Cemal Süreya":"Şiir=Üvercinka","Sezai Karakoç":"Şiir=Monna Rosa/Hızırla Kırk Saat","İsmet Özel":"Şiir=Erbain","Melih Cevdet Anday":"Tiyatro=Mikado’nun Çöpleri","Turan Oflazoğlu":"Tiyatro=Deli İbrahim/Kösem Sultan","Turgut Özakman":"Tiyatro=Fehim Paşa Konağı","Cevat Fehmi Başkut":"Tiyatro=Paydos/Buzlar Çözülmeden","Necati Cumalı":"Tiyatro=Boş Beşik;Hikâye=Susuz Yaz","Adalet Ağaoğlu":"Hikâye=Yüksek Gerilim","Füruzan":"Hikâye=Parasız Yatılı","Mustafa Kutlu":"Hikâye=Uzun Hikâye/Ya Tahammül Ya Sefer","Oğuz Atay":"Hikâye=Korkuyu Beklerken","Ruşen Eşref Ünaydın":"Mülakat=Anafartalar Kumandanı Mustafa Kemal ile Mülâkat"});
 veri["Refik Halit Karay"].push("Yezid’in Kızı|Roman","Çete|Roman","Anahtar|Roman");
 ek("Divan Edebiyatı",{"Fuzûlî":"Düzyazı=Sıhhat u Maraz","Ahmedî":"Manzum sözlük=Mirkâtü’l-Edeb","Bağdatlı Ruhi":"Şiir=Terkibibend","Latifi":"Tezkire=Tezkiretü’ş-Şuara","Hoca Mesut":"Mesnevi=Süheyl ü Nevbahar","Zati":"Mesnevi=Şem ü Pervane;Şehrengiz=Edirne Şehrengizi"});
-ek("Servetifünun",{"Mehmet Rauf":"Roman=Menekşe","Ahmet Rasim (bağımsız)":"Sohbet=Ramazan Sohbetleri"});
-ek("Cumhuriyet Dönemi",{"Abdülhak Şinasi Hisar":"Roman=Fahim Bey ve Biz/Ali Nizami Bey’in Alafrangalığı ve Şeyhliği;Anı=Boğaziçi Yalıları","Fakir Baykurt":"Roman=Kaplumbağalar","Latife Tekin":"Roman=Sevgili Arsız Ölüm","Selim İleri":"Roman=Destan Gönüller/Bu Yalan Tango","Adalet Ağaoğlu":"Roman=Fikrimin İnce Gülü","Güngör Dilmen":"Tiyatro=Canlı Maymun Lokantası"});
+ek("Servetifünun",{"Mehmet Rauf":"Roman=Menekşe","Ahmet Rasim":"Sohbet=Ramazan Sohbetleri;Makale=Muharrir Bu Ya"});
+ek("Cumhuriyet Dönemi",{"Abdülhak Şinasi Hisar":"Roman=Fahim Bey ve Biz/Ali Nizami Bey’in Alafrangalığı ve Şeyhliği;Anı=Boğaziçi Yalıları","Fakir Baykurt":"Roman=Kaplumbağalar","Latife Tekin":"Roman=Sevgili Arsız Ölüm","Selim İleri":"Roman=Destan Gönüller/Bu Yalan Tango/Cehennem Kraliçesi","Adalet Ağaoğlu":"Roman=Fikrimin İnce Gülü","Güngör Dilmen":"Tiyatro=Canlı Maymun Lokantası"});
 ek("Cumhuriyet Dönemi",{"Rasim Özdenören":"Roman=Gül Yetiştiren Adam;Hikâye=Kuyu/Çözülme/Ansızın Yola Çıkmak/Denize Açılan Kapı;Deneme=İki Dünya/Ruhun Malzemeleri/Yeniden İnanmak/Kafa Karıştıran Kelimeler","Haldun Taner":"Hikâye=On İkiye Bir Var/Şişhane’ye Yağmur Yağıyordu/Konçinalar;Tiyatro=Günün Adamı/Dışardakiler","Halide Nusret Zorlutuna":"Şiir=Geceden Taşan Dertler/Yayla Türküsü/Yurdumun Dört Bucağı;Roman=Küller/Aydınlık Kapı/Aşk ve Zafer/Sisli Geceler;Anı=Bir Devrin Romanı","Selim İleri":"Roman=Mavi Kanatlarınla Yalnız Benim Olsaydın/Bu Yaz Ayrılığın İlk Yazı Olacak;Senaryo=Kırık Bir Aşk Hikâyesi;Deneme=Uzak, Hep Uzak","Oğuz Atay":"Biyografik roman=Bir Bilim Adamının Romanı","Mehmet Kaplan":"İnceleme=Tanpınar’ın Şiir Dünyası/Şiir Tahlilleri/Hikâye Tahlilleri/Tip Tahlilleri;Deneme=Nesillerin Ruhu/Edebiyatımızın İçinden/Kültür ve Dil","Nihat Sami Banarlı":"Deneme=Türkçenin Sırları","Fethi Naci":"Eleştiri=40 Yılda 40 Roman"});
-ek("Halk Edebiyatı",{"Abdurrahim Karakoç":"Şiir=Vur Emri/Dosta Doğru/Akıl Karaya Vurdu/Suları Islatamadım;Deneme=Düşünce Yazıları/Çobandan Mektuplar","Âşık Veysel":"Şiir=Deyişler/Sazımdan Sesler"});
+ek("Halk Edebiyatı",{"Abdurrahim Karakoç":"Şiir=Vur Emri/Dosta Doğru/Akıl Karaya Vurdu/Suları Islatamadım;Deneme=Çobandan Mektuplar","Âşık Veysel":"Şiir=Uzun İnce Bir Yoldayım/Sazımdan Sesler"});
 ek("Tanzimat",{"Ahmet Mithat Efendi":"Hikâye=Kıssadan Hisse","Yusuf Kamil Paşa":"Çeviri roman=Telemak"});
 ek("Divan Edebiyatı",{"Babür Şah":"Anı=Babürname"});
 veri["Faruk Nafiz Çamlıbel"].push("Şarkın Sultanları|Şiir","Suda Halkalar|Şiir","Yıldız Yağmuru|Roman","Dev Aynası|Tiyatro","Kahraman|Tiyatro");
 veri["Falih Rıfkı Atay"].push("Kaybolmuş Makedonya|Gezi yazısı","Denizaşırı|Gezi yazısı","Taymis Kıyıları|Gezi yazısı","Bizim Akdeniz|Gezi yazısı");
-veri["Ahmet Hikmet Müftüoğlu"]=["Gönül Hanım|Roman"];
-ek("Cumhuriyet Dönemi",{"Necip Fazıl Kısakürek":"Şiir=Çile;Tiyatro=Tohum/Reis Bey/Künye;İnceleme=Çöle İnen Nur","Cevdet Kudret":"Şiir=Birinci Perde;Roman=Sınıf Arkadaşları/Havada Bulut Yok/Karıncayı Tanırsınız;Hikâye=Sokak;İnceleme=Türk Edebiyatında Hikâye ve Roman/Karagöz/Ortaoyunu;Deneme=Kalemin Ucu","Mehmet Kaplan":"İnceleme=Türk Edebiyatı Üzerinde Araştırmalar/Tevfik Fikret ve Şiiri;Mektup=Âli’ye Mektuplar","Ahmet Hamdi Tanpınar":"Roman=Sahnenin Dışındakiler;Hikâye=Abdullah Efendi’nin Rüyaları;Edebiyat tarihi=On Dokuzuncu Asır Türk Edebiyatı Tarihi","Muharrem Ergin":"Dil bilgisi=Türk Dil Bilgisi","Fazıl Gökçek":"İnceleme=Bir Tartışmanın Hikâyesi: Dekadanlar/Mehmet Akif’in Şiir Dünyası","Turgut Özakman":"Roman=Şu Çılgın Türkler/Diriliş/Korkma İnsancık Korkma","Ferit Edgü":"Hikâye=Kaçkınlar/Bozgun/Av/Bir Gemide/Çığlık/Binbir Hece/Do Sesi;Roman=Kimse/O (Hakkâri’de Bir Mevsim)/Eylülün Gölgesinde Bir Yazdı;Şiir=Ah Min-el Aşk/Dağ Şiirleri;Deneme=Seyir Sözcükleri"});
+veri["Ahmet Hikmet Müftüoğlu"]=["Gönül Hanım|Roman","Çağlayanlar|Hikâye","Haristan ve Gülistan|Hikâye"];
+ek("Cumhuriyet Dönemi",{"Necip Fazıl Kısakürek":"Şiir=Çile;Tiyatro=Tohum/Reis Bey/Künye;İnceleme=Çöle İnen Nur","Cevdet Kudret":"Şiir=Birinci Perde;Roman=Sınıf Arkadaşları/Havada Bulut Yok/Karıncayı Tanırsınız;Hikâye=Sokak;İnceleme=Türk Edebiyatında Hikâye ve Roman/Karagöz/Ortaoyunu;Deneme=Kalemin Ucu","Mehmet Kaplan":"İnceleme=Türk Edebiyatı Üzerinde Araştırmalar/Tevfik Fikret ve Şiiri;Mektup=Âli’ye Mektuplar","Ahmet Hamdi Tanpınar":"Roman=Sahnenin Dışındakiler;Hikâye=Abdullah Efendi’nin Rüyaları;Edebiyat tarihi=On Dokuzuncu Asır Türk Edebiyatı Tarihi","Muharrem Ergin":"Dil bilgisi=Türk Dil Bilgisi","Fazıl Gökçek":"İnceleme=Bir Tartışmanın Hikâyesi: Dekadanlar","Turgut Özakman":"Roman=Şu Çılgın Türkler/Diriliş/Korkma İnsancık Korkma","Ferit Edgü":"Hikâye=Kaçkınlar/Bozgun/Av/Bir Gemide/Çığlık/Binbir Hece/Do Sesi;Roman=Kimse/O (Hakkâri’de Bir Mevsim)/Eylülün Gölgesinde Bir Yazdı;Şiir=Ah Min-el Aşk/Dağ Şiirleri;Deneme=Seyir Sözcükleri"});
 ek("Divan Edebiyatı",{"Mevlana":"Mektup=Mektûbât","Şeyhi":"Mesnevi=Hüsrev ü Şirin"});
 veri["Ömer Seyfettin"].push("Yalnız Efe|Hikâye","Bahar ve Kelebekler|Hikâye","İlk Düşen Ak|Hikâye");
 ek("Cumhuriyet Dönemi",{
 "Sevinç Çokum":"Hikâye=Rozalya Ana/Gece Kuşu Uzun Öter/Beyaz Bir Kıyı/Evlerinin Önü/Al Çiçeğin Moru;Roman=Hilal Görününce/Bizim Diyar/Çırpıntılar/Ağustos Başağı/Deli Zamanlar",
-"Mustafa Kutlu":"Hikâye=Yoksulluk İçimizde/Bu Böyledir/Mavi Kuş/Hayat Güzeldir/Hüzün ve Tesadüf/Tarla Kuşunun Sesi;Deneme=Şehir Mektupları/Akasya ve Mandolin/Vatan Yahut İnternet",
+"Mustafa Kutlu":"Hikâye=Yoksulluk İçimizde/Bu Böyledir/Mavi Kuş/Hayat Güzeldir/Hüzün ve Tesadüf/Tarla Kuşunun Sesi;Deneme=Akasya ve Mandolin/Vatan Yahut İnternet",
 "Nezihe Meriç":"Hikâye=Bozbulanık/Topal Koşma/Menekşeli Bilinç/Dumanaltı/Bir Kara Derin Kuyu;Roman=Korsan Çıkmazı;Anı=Çavlanın İçinde Sessizce;Tiyatro=Sevdican/Sular Aydınlanıyordu",
 "Tomris Uyar":"Hikâye=İpek ve Bakır/Ödeşmeler ve Şahmeran Hikâyesi/Dizboyu Papatyalar/Yürekte Bukağı/Gecegezen Kızlar/Yaza Yolculuk;Günlük=Gündökümü 75",
 "Orhan Duru":"Hikâye=Ağır İşçiler/Sarmal/Fırtına/Yoksullar Geliyor/Şişe",
@@ -185,15 +188,15 @@ ek("Cumhuriyet Dönemi",{
 "Necati Cumalı":"Şiir=Kızılçullu Yolu;Hikâye=Ay Büyürken Uyuyamam/Kente İnen Kaplanlar;Roman=Tütün Zamanı/Acı Tütün;Tiyatro=Nalınlar",
 "Nurullah Ataç":"Günlük=Günce;Deneme=Karalama Defteri/Sözden Söze/Ararken/Diyelim",
 "Suut Kemal Yetkin":"Deneme=Edebiyat Konuşmaları/Günlerin Götürdüğü/Düşün Payı/Yokuşa Doğru;İnceleme=Estetik",
-"Mustafa Kemal Atatürk":"Nutuk=Nutuk;Ders kitabı=Geometri;İnceleme=Zabit ve Kumandan ile Hasbihal"});
+"Mustafa Kemal Atatürk":"Söylev=Nutuk;Ders kitabı=Geometri;İnceleme=Zabit ve Kumandan ile Hasbihal"});
 ek("Halk Edebiyatı",{"Abdurrahim Karakoç":"Şiir=El Kulakta/Kan Yazısı/Gökçekimi","Âşık Şeref Taşlıova":"Şiir=Gönül Bahçesi"});
 D["Türk Dünyası"]="Cemile|Hikâye|Cengiz Aytmatov";
 ek("Türk Dünyası",{"Cengiz Aytmatov":"Roman=Gün Olur Asra Bedel/Dişi Kurdun Rüyaları/Beyaz Gemi/Cengiz Han’a Küsen Bulut;Hikâye=Selvi Boylum Al Yazmalım/Deve Gözü;Uzun hikâye=Toprak Ana/Elveda Gülsarı;Tiyatro=Fuji-Yama","Cengiz Dağcı":"Roman=Onlar da İnsandı/Korkunç Yıllar/Yurdunu Kaybeden Adam/O Topraklar Bizimdi/Üşüyen Sokak","Şehriyar":"Şiir=Heydar Baba’ya Selam","Bahtiyar Vahapzade":"Şiir=Gülistan","Muhtar Avezov":"Roman=Abay Yolu","Abay Kunanbayoğlu":"Düzyazı=Kara Sözler","İsmail Gaspıralı":"Roman=Darürrahat Müslümanları"});
-veri["Mehmet Akif Ersoy"].push(...["Küfe","Seyfi Baba","Hasta","Mahalle Kahvesi","Meyhane","Kocakarı ile Ömer","Köse İmam"].map(e=>e+"|Manzum hikâye (Safahat)"),...["Süleymaniye Kürsüsünde","Hakkın Sesleri","Fatih Kürsüsünde","Hatıralar","Âsım","Gölgeler"].map(e=>e+"|Şiir (Safahat’ın kitabı)"));
+veri["Mehmet Akif Ersoy"].push(...["Küfe","Seyfi Baba","Hasta","Mahalle Kahvesi","Meyhane","Kocakarı ile Ömer","Köse İmam"].map(e=>e+"|Manzum hikâye"),...["Süleymaniye Kürsüsünde","Hakkın Sesleri","Fatih Kürsüsünde","Hatıralar","Âsım","Gölgeler"].map(e=>e+"|Şiir"));
 ek("Servetifünun",{"Tevfik Fikret":"Şiir=Sis/Balıkçılar/Han-ı Yağma/Tarih-i Kadim/Ferda/Promete/Yağmur/Bir Lahza-i Teahhur","Cenap Şahabettin":"Şiir=Elhân-ı Şitâ/Yakazât-ı Leyliye/Temâşâ-yı Leyâl/Temâşâ-yı Hazân"});
-ek("Cumhuriyet Dönemi",{"Yahya Kemal Beyatlı":"Şiir=Sessiz Gemi/Akıncılar/Açık Deniz/Rindlerin Akşamı/Rindlerin Ölümü/Süleymaniye’de Bayram Sabahı/Mohaç Türküsü/Endülüs’te Raks"});
+ek("Cumhuriyet Dönemi",{"Yahya Kemal Beyatlı":"Şiir=Sessiz Gemi/Akıncı/Açık Deniz/Rindlerin Akşamı/Rindlerin Ölümü/Süleymaniye’de Bayram Sabahı/Mohaç Türküsü/Endülüs’te Raks"});
 // öncelikli yazarların tüm eserleri (aynı eser ikinci kez eklenmez)
-{const TUM={"Yakup Kadri Karaosmanoğlu": {"Roman": "Bir Sürgün/Sodom ve Gomore/Kiralık Konak/Nur Baba/Hüküm Gecesi/Yaban/Ankara/Panorama/Hep O Şarkı", "Hikâye": "Bir Serencam/Rahmet/Millî Savaş Hikâyeleri", "Mensur şiir": "Erenlerin Bağından/Okun Ucundan", "Tiyatro": "Nirvana/Veda/Sağanak/Mağara", "Anı": "Anamın Kitabı/Gençlik ve Edebiyat Hatıraları/Vatan Yolunda/Politikada 45 Yıl/Zoraki Diplomat", "Monografi": "Ahmet Haşim/Atatürk", "Makale": "Kadınlık ve Kadınlarımız"}, "Halide Edip Adıvar": {"Roman": "Heyula/Seviye Talip/Yeni Turan/Handan/Son Eseri/Mev’ut Hüküm/Raik’in Annesi/Ateşten Gömlek/Kalp Ağrısı/Vurun Kahpeye/Zeyno’nun Oğlu/Sinekli Bakkal/Yolpalas Cinayeti/Tatarcık/Sonsuz Panayır/Döner Ayna/Akile Hanım Sokağı/Hayat Parçaları/Sevda Sokağı Komedyası/Çaresaz/Kerim Usta’nın Oğlu", "Hikâye": "Harap Mabetler/Dağa Çıkan Kurt/Kubbede Kalan Hoş Sada", "Tiyatro": "Kenan Çobanları/Maske ve Ruh", "Anı": "Mor Salkımlı Ev/Türk’ün Ateşle İmtihanı", "İnceleme": "Türkiye’de Şark-Garp ve Amerikan Tesirleri/İngiliz Edebiyatı Tarihi"}, "Reşat Nuri Güntekin": {"Roman": "Çalıkuşu/Dudaktan Kalbe/Gizli El/Damga/Akşam Güneşi/Bir Kadın Düşmanı/Yeşil Gece/Acımak/Yaprak Dökümü/Kızılcık Dalları/Gökyüzü/Eski Hastalık/Ateş Gecesi/Değirmen/Miskinler Tekkesi/Harabelerin Çiçeği/Kavak Yelleri/Son Sığınak/Kan Davası", "Hikâye": "Recm/Gençlik ve Güzellik/Roçild Bey/Eski Ahbap/Sönmüş Yıldızlar/Tanrı Misafiri/Leyla ile Mecnun/Olağan İşler", "Tiyatro": "Hançer/Eski Rüya/Ümidin Güneşi/Gazeteci Düşmanı/Şemsiye Hırsızı/İhtiyar Serseri/Taş Parçası/Bir Köy Hocası/Bir Kır Eğlencesi/Felaket Karşısında/Gözdağı/Eski Borç/Ümit Mektebinde/İstiklal/Vergi Hırsızı/Hülleci/Bir Yağmur Gecesi/Yol Geçen Hanı/Eski Şarkı/Tanrıdağı Ziyafeti/Balıkesir Muhasebecisi/Babür Şah’ın Seccadesi", "Gezi yazısı": "Anadolu Notları"}, "Refik Halit Karay": {"Hikâye": "Memleket Hikâyeleri/Gurbet Hikâyeleri", "Roman": "İstanbul’un İç Yüzü/Yezid’in Kızı/Çete/Sürgün/Anahtar/Nilgün/2000 Yılın Sevgilisi/İki Cisimli Kadın/Bu Bizim Hayatımız/Yer Altında Dünya Var/Dişi Örümcek/Bugünün Saraylısı/Kadınlar Tekkesi/Karlı Dağdaki Ateş/Dört Yapraklı Yonca/Sonuncu Kadeh/Yerini Seven Fidan", "Tiyatro": "Deli", "Mizah ve hiciv": "Sakın Aldanma İnanma Kanma/Kirpinin Dedikleri/Ago Paşa’nın Hatıraları/Ay Peşinde/Tanıdıklarım/Guguklu Saat", "Anı": "Minelbab İlelmihrab/Bir Ömür Boyunca", "Fıkra": "Bir İçim Su/Bir Avuç Saçma/İlk Adım/Makyajlı Kadın/Üç Nesil Üç Hayat/Tanrıya Şikâyet"}, "Ahmet Hamdi Tanpınar": {"Şiir": "Şiirler", "Hikâye": "Abdullah Efendi’nin Rüyaları/Yaz Yağmuru", "Roman": "Huzur/Saatleri Ayarlama Enstitüsü/Sahnenin Dışındakiler/Mahur Beste/Aydaki Kadın", "Deneme": "Beş Şehir/Yaşadığım Gibi/Mücevherlerin Sırrı"}, "Ahmet Haşim": {"Şiir": "Göl Saatleri/Piyale/Bir Günün Sonunda Arzu/Merdiven/O Belde/Yollar", "Fıkra": "Bize Göre/Gurebahane-i Laklakan", "Gezi yazısı": "Frankfurt Seyahatnamesi"}, "Ömer Seyfettin": {"Hikâye": "And/İlk Cinayet/Kaşağı/Hürriyet Bayrakları/Nakarat/Ferman/Kütük/Vire/Teselli/Başını Vermeyen Şehit/Kızılelma Neresi?/Büyücü/Teke Tek/Topuz/Diyet/Perili Köşk/Keramet/Yalnız Efe", "Roman": "Ashab-ı Kehfimiz"}, "Memduh Şevket Esendal": {"Roman": "Ayaşlı ve Kiracıları/Vassaf Bey/Miras", "Hikâye": "Temiz Sevgiler/Otlakçı/Mendil Altında/Veysel Çavuş/Bir Kucak Çiçek/İhtiyar Çilingir/Hava Parası/Bizim Nesibe/Kelepir/Gödeli Mehmet/Güllüce Bağları Yolunda/Sahan Külbastısı/Gönül Kaçanı Kovalar/Mutlu Bir Son", "Mektup": "Kızıma Mektuplar/Oğullarıma Mektuplar", "Anı": "Tahran Anıları ve Düşsel Yazılar"}, "Faruk Nafiz Çamlıbel": {"Şiir": "Şarkın Sultanları/Dinle Neyden/Gönülden Gönüle/Çoban Çeşmesi/Suda Halkalar/Bir Ömür Böyle Geçti/Elimle Seçtiklerim/Akıncı Türküleri/Akarsu/Tatlı Sert/Heyecan ve Sükûn/Zindan Duvarları/Han Duvarları", "Tiyatro": "Canavar/Akın/Özyurt/Kahraman/Ateş/Yayla Kartalı/İlk Göz Ağrısı", "Roman": "Yıldız Yağmuru"}, "Yahya Kemal Beyatlı": {"Şiir": "Kendi Gök Kubbemiz/Eski Şiirin Rüzgârıyle/Rubailer", "Deneme": "Aziz İstanbul/Eğil Dağlar/Edebiyata Dair", "Anı": "Çocukluğum Gençliğim Siyasî ve Edebî Hatıralarım", "Portre": "Siyasî ve Edebî Portreler", "Hikâye": "Siyasî Hikâyeler"}},YEDEK={"Ahmet Hamdi Tanpınar": "Cumhuriyet Dönemi", "Ahmet Haşim": "Fecr-i Ati", "Memduh Şevket Esendal": "Cumhuriyet Dönemi", "Faruk Nafiz Çamlıbel": "Millî Edebiyat", "Yahya Kemal Beyatlı": "Cumhuriyet Dönemi"};
+{const TUM={"Yakup Kadri Karaosmanoğlu": {"Roman": "Bir Sürgün/Sodom ve Gomore/Kiralık Konak/Nur Baba/Hüküm Gecesi/Yaban/Ankara/Panorama/Hep O Şarkı", "Hikâye": "Bir Serencam/Rahmet/Millî Savaş Hikâyeleri", "Mensur şiir": "Erenlerin Bağından/Okun Ucundan", "Tiyatro": "Nirvana/Veda/Sağanak/Mağara", "Anı": "Anamın Kitabı/Gençlik ve Edebiyat Hatıraları/Vatan Yolunda/Politikada 45 Yıl/Zoraki Diplomat", "Monografi": "Ahmet Haşim/Atatürk", "Makale": "Kadınlık ve Kadınlarımız"}, "Halide Edip Adıvar": {"Roman": "Heyula/Seviye Talip/Yeni Turan/Handan/Son Eseri/Mev’ut Hüküm/Raik’in Annesi/Ateşten Gömlek/Kalp Ağrısı/Vurun Kahpeye/Zeyno’nun Oğlu/Sinekli Bakkal/Yolpalas Cinayeti/Tatarcık/Sonsuz Panayır/Döner Ayna/Akile Hanım Sokağı/Hayat Parçaları/Sevda Sokağı Komedyası/Çaresaz/Kerim Usta’nın Oğlu", "Hikâye": "Harap Mabetler/Dağa Çıkan Kurt/Kubbede Kalan Hoş Sada", "Tiyatro": "Kenan Çobanları/Maske ve Ruh", "Anı": "Mor Salkımlı Ev/Türk’ün Ateşle İmtihanı", "İnceleme": "Türkiye’de Şark-Garp ve Amerikan Tesirleri/İngiliz Edebiyatı Tarihi"}, "Reşat Nuri Güntekin": {"Roman": "Çalıkuşu/Dudaktan Kalbe/Gizli El/Damga/Akşam Güneşi/Bir Kadın Düşmanı/Yeşil Gece/Acımak/Yaprak Dökümü/Kızılcık Dalları/Gökyüzü/Eski Hastalık/Ateş Gecesi/Değirmen/Miskinler Tekkesi/Harabelerin Çiçeği/Kavak Yelleri/Son Sığınak/Kan Davası", "Hikâye": "Recm/Gençlik ve Güzellik/Roçild Bey/Eski Ahbap/Sönmüş Yıldızlar/Tanrı Misafiri/Leyla ile Mecnun/Olağan İşler", "Tiyatro": "Hançer/Eski Rüya/Ümidin Güneşi/Gazeteci Düşmanı/Şemsiye Hırsızı/İhtiyar Serseri/Taş Parçası/Bir Köy Hocası/Bir Kır Eğlencesi/Felaket Karşısında/Gözdağı/Eski Borç/Ümit Mektebinde/İstiklal/Vergi Hırsızı/Hülleci/Bir Yağmur Gecesi/Yol Geçen Hanı/Eski Şarkı/Tanrıdağı Ziyafeti/Balıkesir Muhasebecisi/Babür Şah’ın Seccadesi", "Gezi yazısı": "Anadolu Notları"}, "Refik Halit Karay": {"Hikâye": "Memleket Hikâyeleri/Gurbet Hikâyeleri", "Roman": "İstanbul’un İç Yüzü/Yezid’in Kızı/Çete/Sürgün/Anahtar/Nilgün/2000 Yılın Sevgilisi/İki Cisimli Kadın/Bu Bizim Hayatımız/Yer Altında Dünya Var/Dişi Örümcek/Bugünün Saraylısı/Kadınlar Tekkesi/Karlı Dağdaki Ateş/Dört Yapraklı Yonca/Sonuncu Kadeh/Yerini Seven Fidan", "Tiyatro": "Deli", "Mizah ve hiciv": "Sakın Aldanma İnanma Kanma/Kirpinin Dedikleri/Ago Paşa’nın Hatıratı/Ay Peşinde/Tanıdıklarım/Guguklu Saat", "Anı": "Minelbab İlelmihrab/Bir Ömür Boyunca", "Fıkra": "Bir İçim Su/Bir Avuç Saçma/İlk Adım/Makyajlı Kadın/Üç Nesil Üç Hayat/Tanrıya Şikâyet"}, "Ahmet Hamdi Tanpınar": {"Şiir": "Bursa’da Zaman", "Hikâye": "Abdullah Efendi’nin Rüyaları/Yaz Yağmuru", "Roman": "Huzur/Saatleri Ayarlama Enstitüsü/Sahnenin Dışındakiler/Mahur Beste/Aydaki Kadın", "Deneme": "Beş Şehir/Yaşadığım Gibi/Mücevherlerin Sırrı"}, "Ahmet Haşim": {"Şiir": "Göl Saatleri/Piyale/Bir Günün Sonunda Arzu/Merdiven/O Belde/Yollar", "Fıkra": "Bize Göre/Gurebahane-i Laklakan", "Gezi yazısı": "Frankfurt Seyahatnamesi"}, "Ömer Seyfettin": {"Hikâye": "And/İlk Cinayet/Kaşağı/Hürriyet Bayrakları/Nakarat/Ferman/Kütük/Vire/Teselli/Başını Vermeyen Şehit/Kızılelma Neresi?/Büyücü/Teke Tek/Topuz/Diyet/Perili Köşk/Keramet/Yalnız Efe", "Roman": "Ashab-ı Kehfimiz"}, "Memduh Şevket Esendal": {"Roman": "Ayaşlı ve Kiracıları/Vassaf Bey/Miras", "Hikâye": "Temiz Sevgiler/Otlakçı/Mendil Altında/Veysel Çavuş/Bir Kucak Çiçek/İhtiyar Çilingir/Hava Parası/Bizim Nesibe/Kelepir/Gödeli Mehmet/Güllüce Bağları Yolunda/Sahan Külbastısı/Gönül Kaçanı Kovalar/Mutlu Bir Son", "Mektup": "Kızıma Mektuplar/Oğullarıma Mektuplar", "Anı": "Tahran Anıları ve Düşsel Yazılar"}, "Faruk Nafiz Çamlıbel": {"Şiir": "Şarkın Sultanları/Dinle Neyden/Gönülden Gönüle/Çoban Çeşmesi/Suda Halkalar/Bir Ömür Böyle Geçti/Elimle Seçtiklerim/Akıncı Türküleri/Akarsu/Tatlı Sert/Heyecan ve Sükûn/Zindan Duvarları/Han Duvarları", "Tiyatro": "Canavar/Akın/Özyurt/Kahraman/Ateş/Yayla Kartalı/İlk Göz Ağrısı", "Roman": "Yıldız Yağmuru"}, "Yahya Kemal Beyatlı": {"Şiir": "Kendi Gök Kubbemiz/Eski Şiirin Rüzgârıyle/Rubailer", "Deneme": "Aziz İstanbul/Eğil Dağlar/Edebiyata Dair", "Anı": "Çocukluğum Gençliğim Siyasî ve Edebî Hatıralarım", "Portre": "Siyasî ve Edebî Portreler", "Hikâye": "Siyasî Hikâyeler"}},YEDEK={"Ahmet Hamdi Tanpınar": "Cumhuriyet Dönemi", "Ahmet Haşim": "Fecr-i Ati", "Memduh Şevket Esendal": "Cumhuriyet Dönemi", "Faruk Nafiz Çamlıbel": "Millî Edebiyat", "Yahya Kemal Beyatlı": "Cumhuriyet Dönemi"};
 const sade=x=>x.toLocaleLowerCase("tr").normalize("NFD").replace(/[^a-z0-9ı]/g,"");
 Object.entries(TUM).forEach(([a,turler])=>{
   const donem=Object.keys(D).find(d=>D[d].split(";").some(x=>x.split("|")[2]===a));
@@ -203,38 +206,139 @@ Object.entries(TUM).forEach(([a,turler])=>{
     if(veri[a])veri[a].push(e+"|"+t);else ek(donem||YEDEK[a],{[a]:t+"="+e});
   }));
 });}
-ek("Fecr-i Ati",{"Emin Bülent Serdaroğlu":"Şiir=Kin","Celal Sahir Erozan":"Şiir=Siyah Kitap/Beyaz Gölgeler/Buhran","Faik Ali Ozansoy":"Şiir=Fani Teselliler/Temâsîl","Cemil Süleyman":"Hikâye=Timsâl-i Aşk/Ukde;Roman=İnhizam/Siyah Gözler","Şahabettin Süleyman":"Tiyatro=Fırtına/Çıkmaz Sokak","İzzet Melih Devrim":"Roman=Tezad"});
-ek("Cumhuriyet Dönemi",{"Falih Rıfkı Atay":"Anı=Zeytindağı/Çankaya;Gezi yazısı=Kaybolmuş Makedonya/Denizaşırı/Taymis Kıyıları/Bizim Akdeniz/Gezerek Gördüklerim","Yaşar Kemal":"Röportaj=Peri Bacaları/Bu Diyar Baştan Başa/Bir Bulut Kaynıyor","Ruşen Eşref Ünaydın":"Mülakat=Diyorlar ki","Yusuf Ziya Ortaç":"Anı=Bizim Yokuş;Portre=Portreler","Hakkı Süha Sezgin":"Portre=Edebî Portreler","Azra Erhat":"Gezi yazısı=Mavi Anadolu/Mavi Yolculuk","Sabahattin Eyüboğlu":"Deneme=Mavi ve Kara","İsmail Habib Sevük":"Gezi yazısı=Yurttan Yazılar/Tuna’dan Batı’ya","Cemil Meriç":"Deneme=Bu Ülke","Nurettin Topçu":"Makale=Türkiye’nin Maarif Davası"});
+ek("Fecr-i Ati",{"Emin Bülent Serdaroğlu":"Şiir=Kin","Celal Sahir Erozan":"Şiir=Siyah Kitap/Beyaz Gölgeler","Faik Ali Ozansoy":"Şiir=Fani Teselliler/Temâsîl","Cemil Süleyman":"Hikâye=Timsâl-i Aşk/Ukde;Roman=İnhizam/Siyah Gözler","Şahabettin Süleyman":"Tiyatro=Fırtına/Çıkmaz Sokak","İzzet Melih Devrim":"Roman=Tezad"});
+ek("Cumhuriyet Dönemi",{"Falih Rıfkı Atay":"Gezi yazısı=Gezerek Gördüklerim","Yaşar Kemal":"Röportaj=Peri Bacaları/Bu Diyar Baştan Başa/Bir Bulut Kaynıyor","Yusuf Ziya Ortaç":"Anı=Bizim Yokuş","Hakkı Süha Gezgin":"Portre=Edebî Portreler","Azra Erhat":"Gezi yazısı=Mavi Anadolu/Mavi Yolculuk","Sabahattin Eyüboğlu":"Deneme=Mavi ve Kara","İsmail Habib Sevük":"Gezi yazısı=Yurttan Yazılar/Tuna’dan Batı’ya","Cemil Meriç":"Deneme=Bu Ülke","Nurettin Topçu":"Makale=Türkiye’nin Maarif Davası"});
 ek("Cumhuriyet Dönemi",{"Nermi Uygur":"Deneme=Dilin Gücü/Yaşama Felsefesi"});
+// Garip akımı ve modernist yazarlar
+ek("Cumhuriyet Dönemi",{
+"Orhan Veli Kanık":"Şiir=Garip/Vazgeçemediğim/Destan Gibi/Yenisi/Karşı/Anlatamıyorum/İstanbul’u Dinliyorum/Kitabe-i Seng-i Mezar/Dalgacı Mahmut;Manzum hikâye=Nasrettin Hoca Hikâyeleri",
+"Oktay Rifat":"Şiir=Yaşayıp Ölmek, Aşk ve Avarelik Üstüne Şiirler/Güzelleme/Aşağı Yukarı/Karga ile Tilki/Perçemli Sokak/Âşık Merdiveni/Elleri Var Özgürlüğün;Roman=Bir Kadının Penceresinden/Danaburnu/Bay Lear;Tiyatro=Kadınlar Arasında",
+"Orhan Pamuk":"Roman=Cevdet Bey ve Oğulları/Sessiz Ev/Beyaz Kale/Kara Kitap/Yeni Hayat/Benim Adım Kırmızı/Kar/Masumiyet Müzesi/Kafamda Bir Tuhaflık/Kırmızı Saçlı Kadın/Veba Geceleri;Anı=İstanbul: Hatıralar ve Şehir;Deneme=Öteki Renkler",
+"Bilge Karasu":"Hikâye=Troya’da Ölüm Vardı/Uzun Sürmüş Bir Günün Akşamı/Göçmüş Kediler Bahçesi/Kısmet Büfesi;Roman=Gece/Kılavuz;Deneme=Ne Kitapsız Ne Kedisiz",
+"Vüs’at O. Bener":"Hikâye=Dost/Yaşamasız/Siyah Beyaz/Mızıkalı Yürüyüş;Roman=Buzul Çağının Virüsü/Bay Muannit Sahtegi’nin Notları;Tiyatro=Ihlamur Ağacı",
+"Demir Özlü":"Hikâye=Bunaltı/Soluma/Boğuntulu Sokaklar/Stockholm Öyküleri;Roman=Bir Uzun Sonbahar/Bir Küçükburjuvanın Gençlik Yılları",
+"Oğuz Atay":"Roman=Tehlikeli Oyunlar",
+"Sait Faik Abasıyanık":"Hikâye=Sarnıç/Lüzumsuz Adam/Havada Bulut/Son Kuşlar/Alemdağ’da Var Bir Yılan;Roman=Medarı Maişet Motoru/Kayıp Aranıyor"});
+// az kartı olan sanatçılar
+ek("Cumhuriyet Dönemi",{
+"Sabahattin Ali":"Hikâye=Değirmen/Kağnı/Ses/Yeni Dünya/Sırça Köşk",
+"Kemal Tahir":"Roman=Kurt Kanunu/Esir Şehrin Mahpusu/Yol Ayrımı;Hikâye=Göl İnsanları",
+"Arif Nihat Asya":"Şiir=Kubbe-i Hadrâ/Kökler ve Dallar/Dualar ve Âminler",
+"Ahmet Kutsi Tecer":"Tiyatro=Köşebaşı/Koçyiğit Köroğlu",
+"Fazıl Hüsnü Dağlarca":"Şiir=Havaya Çizilen Dünya/Daha/Taş Devri",
+"Turgut Uyar":"Şiir=Arz-ı Hal/Tütünler Islak/Divan/Büyük Saat",
+"Edip Cansever":"Şiir=Tragedyalar/Çağrılmayan Yakup/Ben Ruhi Bey Nasılım",
+"Cemal Süreya":"Şiir=Göçebe/Beni Öp Sonra Doğur Beni;Deneme=Şapkam Dolu Çiçekle",
+"İsmet Özel":"Şiir=Geceleyin Bir Koşu/Evet, İsyan/Cinayetler Kitabı",
+"Füruzan":"Roman=Kırkyedi’liler;Hikâye=Kuşatma/Benim Sinemalarım",
+"Fakir Baykurt":"Roman=Yılanların Öcü/Irazca’nın Dirliği/Tırpan",
+"Latife Tekin":"Roman=Berci Kristin Çöp Masalları",
+"Güngör Dilmen":"Tiyatro=Midas’ın Kulakları/Kurban",
+"Cemil Meriç":"Deneme=Umrandan Uygarlığa/Mağaradakiler/Kırk Ambar",
+"Tarık Buğra":"Roman=İbiş’in Rüyası/Gençliğim Eyvah/Firavun İmanı",
+"Ece Ayhan":"Şiir=Kınar Hanımın Denizleri/Bakışsız Bir Kedi Kara",
+"Rıfat Ilgaz":"Roman=Hababam Sınıfı;Şiir=Sınıf",
+"Mithat Cemal Kuntay":"Roman=Üç İstanbul"});
 const milli=Object.entries(veri).flatMap(([y,l])=>l.map(s=>{const[e,t]=s.split("|");return{e,t,y}}));
-const tekil=l=>[...new Map(l.map(k=>[k.e+"|"+k.y,k])).values()];
+// listeden çıkarılan kartlar
+const CIKAN=new Set(Object.entries({
+"Abdurrahim Karakoç":"Akıl Karaya Vurdu/Suları Islatamadım/Çobandan Mektuplar/El Kulakta/Kan Yazısı/Gökçekimi",
+"Ahmet Mithat Efendi":"Dünyaya İkinci Geliş/Karnaval/Vah/Hayret/Demir Bey/Taaffüf/Acaib-i Âlem/Süleyman Muslî",
+"Nabizade Nazım":"Bir Hatıra/Sevda/Hâlâ Güzel/Seyyie-i Tesamüh",
+"Ahmet Vefik Paşa":"Tabib-i Aşk",
+"Fatma Aliye Hanım":"Ûdî/Refet",
+"Halit Ziya Uşaklıgil":"Onu Beklerken",
+"Mehmet Rauf":"Âşıkane/Pervaneler Gibi/Menekşe",
+"Ahmet Haşim":"Yollar",
+"Cemil Süleyman":"Ukde",
+"Ömer Seyfettin":"Harem/Hürriyet Bayrakları/Ferman/Kütük/Vire/Teselli/Büyücü/Teke Tek/Topuz/Keramet",
+"Yakup Kadri Karaosmanoğlu":"Alp Dağları’ndan/Kadınlık ve Kadınlarımız/Ahmet Haşim/Atatürk",
+"Halide Edip Adıvar":"Son Eseri/Kerim Usta’nın Oğlu/Sevda Sokağı Komedyası/Çaresaz/Hayat Parçaları/Kenan Çobanları/İngiliz Edebiyatı Tarihi/Türkiye’de Şark-Garp ve Amerikan Tesirleri/Döner Ayna/Akile Hanım Sokağı",
+"Reşat Nuri Güntekin":"Bu Gece Başka Gece/Ümidin Güneşi/İhtiyar Serseri/Felaket Karşısında/Ümit Mektebinde/Yol Geçen Hanı/Babür Şah’ın Seccadesi/Eski Hastalık/Bir Kır Eğlencesi/Şemsiye Hırsızı/Gençlik ve Güzellik/Bir Yağmur Gecesi/Eski Borç/Recm/Gökyüzü/İstiklal/Eski Rüya/Gazeteci Düşmanı/Bir Köy Hocası/Gözdağı/Vergi Hırsızı/Ateş Gecesi/Eski Ahbap/Eski Şarkı",
+"Adalet Ağaoğlu":"Romantik Bir Viyana Yazı",
+"Ahmet Hamdi Tanpınar":"Mücevherlerin Sırrı",
+"Behçet Kemal Çağlar":"Attila/Çoban",
+"Cevdet Kudret":"Ortaoyunu/Türk Edebiyatında Hikâye ve Roman/Kalemin Ucu/Karagöz/Sokak/Sınıf Arkadaşları",
+"Demir Özlü":"Boğuntulu Sokaklar/Bir Uzun Sonbahar/Bir Küçükburjuvanın Gençlik Yılları",
+"Edip Cansever":"Çağrılmayan Yakup",
+"Fazıl Hüsnü Dağlarca":"Daha/Taş Devri",
+"Ferit Edgü":"Kaçkınlar/Seyir Sözcükleri/Binbir Hece/Bir Gemide/Av",
+"Güngör Dilmen":"Kurban",
+"Hakkı Süha Gezgin":"Edebî Portreler",
+"Haldun Taner":"Günün Adamı/Dışardakiler",
+"Haydar Ergülen":"Sokak Prensesi",
+"İlhan Berk":"Âşıkane/Şenlikname",
+"İsmail Habib Sevük":"Yurttan Yazılar",
+"Mehmet Kaplan":"Tanpınar’ın Şiir Dünyası/Şiir Tahlilleri/Tip Tahlilleri/Hikâye Tahlilleri/Âli’ye Mektuplar/Tevfik Fikret ve Şiiri/Edebiyatımızın İçinden",
+"Melih Cevdet Anday":"İçerdekiler/Aylaklar",
+"Memduh Şevket Esendal":"Sahan Külbastısı/Mutlu Bir Son/Oğullarıma Mektuplar/Kelepir/Bir Kucak Çiçek/Güllüce Bağları Yolunda/Gönül Kaçanı Kovalar/Kızıma Mektuplar/Tahran Anıları ve Düşsel Yazılar",
+"Mustafa Kemal Atatürk":"Nutuk/Geometri/Zabit ve Kumandan ile Hasbihal",
+"Mustafa Kutlu":"Tarla Kuşunun Sesi/Akasya ve Mandolin/Hüzün ve Tesadüf/Bu Böyledir/Hayat Güzeldir/Vatan Yahut İnternet",
+"Nâzım Hikmet":"Yeşil Elmalar/Sevdalı Bulut",
+"Necip Tosun":"Küller ve Uçurumlar/Otuzüçüncü Peron/Ansızın Hayat/Emanet Hikâyeler",
+"Nezihe Meriç":"Çavlanın İçinde Sessizce/Sular Aydınlanıyordu/Sevdican/Dumanaltı",
+"Nihat Sami Banarlı":"Türkçenin Sırları",
+"Nurettin Topçu":"Türkiye’nin Maarif Davası",
+"Nurullah Ataç":"Ararken/Diyelim",
+"Oktay Rifat":"Kadınlar Arasında/Aşağı Yukarı",
+"Orhan Duru":"Şişe/Yoksullar Geliyor/Sarmal",
+"Orhan Pamuk":"Öteki Renkler",
+"Orhan Veli Kanık":"Dalgacı Mahmut",
+"Rasim Özdenören":"Yeniden İnanmak/Kafa Karıştıran Kelimeler/Ruhun Malzemeleri/İki Dünya",
+"Selim İleri":"Bu Yalan Tango/Destan Gönüller/Mavi Kanatlarınla Yalnız Benim Olsaydın/Bu Yaz Ayrılığın İlk Yazı Olacak/Kırık Bir Aşk Hikâyesi/Uzak, Hep Uzak",
+"Sevinç Çokum":"Evlerinin Önü/Çırpıntılar/Deli Zamanlar/Gece Kuşu Uzun Öter",
+"Suut Kemal Yetkin":"Estetik",
+"Tomris Uyar":"Ödeşmeler ve Şahmeran Hikâyesi",
+"Turgut Özakman":"Korkma İnsancık Korkma/Diriliş",
+"Vüs’at O. Bener":"Siyah Beyaz",
+"Yahya Kemal Beyatlı":"Siyasî Hikâyeler/Açık Deniz",
+"Yaşar Kemal":"Peri Bacaları",
+"Faruk Nafiz Çamlıbel":"Ateş/Heyecan ve Sükûn/İlk Göz Ağrısı/Elimle Seçtiklerim/Dev Aynası/Akarsu",
+"İbnürrefik Ahmet Nuri Sekizinci":"Hisse-i Şâyia",
+"Mehmet Akif Ersoy":"Kocakarı ile Ömer/Meyhane",
+"Musahipzade Celal":"Yedekçi/İstanbul Efendisi",
+"Orhan Seyfi Orhon":"Gönülden Sesler",
+"Refik Halit Karay":"2000 Yılın Sevgilisi/Bu Bizim Hayatımız/Karlı Dağdaki Ateş/Sonuncu Kadeh/Sakın Aldanma İnanma Kanma/Tanıdıklarım/Minelbab İlelmihrab/Bir İçim Su/İlk Adım/İki Cisimli Kadın/Yer Altında Dünya Var/Dört Yapraklı Yonca/Yerini Seven Fidan/Bir Avuç Saçma/Makyajlı Kadın/Tanrıya Şikâyet/Ay Peşinde",
+"Yusuf Ziya Ortaç":"Nikâhta Keramet",
+"Abay Kunanbayoğlu":"Kara Sözler",
+"Cengiz Aytmatov":"Fuji-Yama/Deve Gözü/Elveda Gülsarı/Cengiz Han’a Küsen Bulut/Dişi Kurdun Rüyaları",
+"Cengiz Dağcı":"Yurdunu Kaybeden Adam/Üşüyen Sokak",
+"Necati Cumalı":"Kente İnen Kaplanlar",
+"Halide Nusret Zorlutuna":"Sisli Geceler"
+}).flatMap(([y,l])=>l.split("/").map(e=>e+"|"+y)));
+const tekil=l=>[...new Map(l.filter(k=>!CIKAN.has(k.e+"|"+k.y)).map(k=>[k.e+"|"+k.y,k])).values()];
 const liste=d=>tekil(d==="Millî Edebiyat"?milli:D[d].split(";").map(s=>{const[e,t,y]=s.split("|");return{e,t,y}}));
 let tum=milli,toplam=0;
 const $=id=>document.getElementById(id);
 let sira=[],arka=false,bilinen=0,oyuncu=[],kim=0,kisi=1;
-function goster(id){if(id==="giris")anaSayfa();document.querySelectorAll("section").forEach(x=>x.hidden=x.id!==id);scrollTo(0,0)}
+// ekran ya da kart yeni değiştiyse çift dokunuşun ikincisi sayılmaz
+let gecis=-1000;
+document.addEventListener("click",e=>{if(performance.now()-gecis<350){e.stopPropagation();e.preventDefault()}},true);
+function goster(id){gecis=performance.now();if(id==="giris")anaSayfa();$("turNot").hidden=kisi>1;document.querySelectorAll("section").forEach(x=>x.hidden=x.id!==id);scrollTo(0,0);$(id).tabIndex=-1;$(id).focus({preventScroll:true})}
 const ad=i=>kisi>1?(i+1)+". grup":"Sen";
 let tur=1,turda=false,bitis=0,saat=null,pasKalan=3;
 const kalanSn=()=>Math.max(0,Math.ceil((bitis-Date.now())/1000));
 function dur(){clearInterval(saat);turda=false}
 function turBaslat(){
-  turda=true;arka=false;pasKalan=3;bitis=Date.now()+45000;
+  turda=true;arka=false;ipucuKart="";pasKalan=3;bitis=Date.now()+45000;
   saat=setInterval(()=>{
     if(kalanSn()){$("sure").textContent=kalanSn()+" sn";return}
-    bitir();if(!turda)return;
-    dur();arka=false;sira.push(sira.shift());kim=(kim+1)%kisi;if(kim===0)tur++;ciz();
+    const islendi=!!bekleyen;bitir();gecis=performance.now();if(!turda)return;
+    const goruldu=arka;dur();arka=false;if(!islendi){const k=sira.shift();if(goruldu)sonaAt(k);else sira.push(k)}kim=(kim+1)%kisi;if(kim===0)tur++;ciz();
   },200);
   ciz();
 }
-function sonraki(){arka=false;ciz()}
+function sonraki(){const o=$("secim").contains(document.activeElement);arka=false;ciz();if(o)$("kart").focus()}
+// grup oyununda cevabı görülen kart sona gider; araya girecek 5 kart yoksa oyundan çıkar (öteki gruba hemen sorulmasın)
+function sonaAt(k){if(sira.length>=5)sira.push(k)}
 function cizGrup(){
   if(!sira.length)dur();
   const bitti=tur>10||!sira.length;
   $("sure").textContent=turda?kalanSn()+" sn":"";
-  $("durum").textContent=bitti?(sira.length?"10 tur tamamlandı":"Tüm kartlar bilindi"):"Tur "+tur+" / 10 · Sıra: "+ad(kim);
+  $("durum").textContent=bitti?(sira.length?"10 tur tamamlandı":bilinen<toplam?"Kartlar bitti":"Tüm kartlar bilindi"):"Tur "+tur+" / 10 · Sıra: "+ad(kim);
   $("secim").hidden=!turda||!arka;
   $("pas").hidden=!turda||arka;
-  $("pas").disabled=!pasKalan;
+  $("pas").disabled=!pasKalan||sira.length<2;
   $("pas").textContent="Pas geç ("+pasKalan+" hakkın var)";
   if(turda)return;
   $("kart").classList.remove("arka");
@@ -243,7 +347,7 @@ function cizGrup(){
   $("alt").textContent=bitti?"Tekrar oynamak için Yeni oyun’a dokun.":"45 saniyeyi başlatmak için dokun.";
 }
 // ipucu: önce yazarı tanıtan bilgi, sonra adının baş harfleri
-const IPUCU={"Reşat Nuri Güntekin": "Öğretmenlik ve maarif müfettişliği yaptı; Anadolu’yu ve eğitimi çok işledi.", "Yakup Kadri Karaosmanoğlu": "Fecr-i Âti’den geldi, elçilik yaptı; toplumun değişen dönemlerini anlattı.", "Halide Edip Adıvar": "Sultanahmet mitingindeki konuşmasıyla tanınır; Kurtuluş Savaşı’na katıldı.", "Refik Halit Karay": "Anadolu’yu hikâyeye taşıdı; yıllarca sürgünde yaşadı.", "Ahmet Hamdi Tanpınar": "Yahya Kemal’in öğrencisi; zaman ve rüya temalarının yazarı.", "Ahmet Haşim": "Sembolizmin önemli temsilcisi; akşam ve kızıllık şairi.", "Mehmet Akif Ersoy": "İstiklal Marşı’nın şairi.", "Ömer Seyfettin": "Yeni Lisan hareketinin öncüsü; olay hikâyesinin ustası.", "Memduh Şevket Esendal": "Durum hikâyesinin öncülerinden; diplomatlık ve milletvekilliği yaptı.", "Faruk Nafiz Çamlıbel": "Beş Hececiler’den; memleketçi şiirin güçlü sesi.", "Yahya Kemal Beyatlı": "Aruzla yazdı; İstanbul ve Osmanlı tarihi sevdalısı.", "Tevfik Fikret": "Servet-i Fünûn dergisini yönetti; Aşiyan’da yaşadı.", "Cenap Şahabettin": "Doktor şair; şiirde müzik ve sembolizm.", "Halit Ziya Uşaklıgil": "Batılı anlamda Türk romanının ustası; Servet-i Fünûn romancısı.", "Namık Kemal": "Vatan ve hürriyet şairi.", "Ahmet Mithat Efendi": "“Hâce-i evvel” diye anılır; halk için çok yazdı.", "Recaizade Mahmut Ekrem": "Servet-i Fünûn gençlerinin “üstad”ı.", "Abdülhak Hamit Tarhan": "“Şair-i Âzam” diye anılır.", "Peyami Safa": "Doğu–Batı çatışması ve ruh tahlilleriyle tanınır.", "Sabahattin Ali": "Toplumcu gerçekçi; 1948’de öldürüldü.", "Orhan Kemal": "Çukurova işçilerinin ve küçük insanın yazarı.", "Kemal Tahir": "Köy ve Osmanlı tarihi üzerine yazdı.", "Yaşar Kemal": "Çukurova’yı destansı bir dille anlattı.", "Fuzûlî": "Aşk ve ıstırap şairi.", "Bâkî": "“Sultanü’ş-şuarâ” (şairlerin sultanı).", "Nedîm": "Lale Devri’nin neşeli şairi.", "Şeyh Galip": "Mevlevi şeyhi; Sebk-i Hindî’nin büyük ismi.", "Nâzım Hikmet": "Serbest nazmın öncüsü.", "Necip Fazıl Kısakürek": "“Büyük Doğu” dergisini çıkardı.", "Ziya Gökalp": "Türkçülüğün fikir önderi."};
+const IPUCU={"Reşat Nuri Güntekin": "Öğretmenlik ve maarif müfettişliği yaptı; Anadolu’yu ve eğitimi çok işledi.", "Yakup Kadri Karaosmanoğlu": "Fecr-i Ati’den geldi, elçilik yaptı; toplumun değişen dönemlerini anlattı.", "Halide Edip Adıvar": "Sultanahmet mitingindeki konuşmasıyla tanınır; Kurtuluş Savaşı’na katıldı.", "Refik Halit Karay": "Anadolu’yu hikâyeye taşıdı; yıllarca sürgünde yaşadı.", "Ahmet Hamdi Tanpınar": "Yahya Kemal’in öğrencisi; zaman ve rüya temalarının yazarı.", "Ahmet Haşim": "Sembolizmin önemli temsilcisi; akşam ve kızıllık şairi.", "Mehmet Akif Ersoy": "İstiklal Marşı’nın şairi.", "Ömer Seyfettin": "Yeni Lisan hareketinin öncüsü; olay hikâyesinin ustası.", "Memduh Şevket Esendal": "Durum hikâyesinin öncülerinden; diplomatlık ve milletvekilliği yaptı.", "Faruk Nafiz Çamlıbel": "Beş Hececiler’den; memleketçi şiirin güçlü sesi.", "Yahya Kemal Beyatlı": "Aruzla yazdı; İstanbul ve Osmanlı tarihi sevdalısı.", "Tevfik Fikret": "Servet-i Fünûn dergisini yönetti; Aşiyan’da yaşadı.", "Cenap Şahabettin": "Doktor şair; şiirde müzik ve sembolizm.", "Halit Ziya Uşaklıgil": "Batılı anlamda Türk romanının ustası; Servetifünun romancısı.", "Namık Kemal": "Vatan ve hürriyet şairi.", "Ahmet Mithat Efendi": "“Hâce-i evvel” diye anılır; halk için çok yazdı.", "Recaizade Mahmut Ekrem": "Servetifünun gençlerinin “üstad”ı.", "Abdülhak Hamit Tarhan": "“Şair-i Âzam” diye anılır.", "Peyami Safa": "Doğu–Batı çatışması ve ruh tahlilleriyle tanınır.", "Sabahattin Ali": "Toplumcu gerçekçi; 1948’de öldürüldü.", "Orhan Kemal": "Çukurova işçilerinin ve küçük insanın yazarı.", "Kemal Tahir": "Köy ve Osmanlı tarihi üzerine yazdı.", "Yaşar Kemal": "Çukurova’yı destansı bir dille anlattı.", "Fuzûlî": "Aşk ve ıstırap şairi.", "Bâkî": "“Sultanü’ş-şuarâ” (şairlerin sultanı).", "Nedîm": "Lale Devri’nin neşeli şairi.", "Şeyh Galip": "Mevlevi şeyhi; Sebk-i Hindî’nin büyük ismi.", "Nâzım Hikmet": "Serbest nazmın öncüsü.", "Necip Fazıl Kısakürek": "“Büyük Doğu” dergisini çıkardı.", "Ziya Gökalp": "Türkçülüğün fikir önderi.", "Hüseyin Rahmi Gürpınar": "Servetifünun döneminin bağımsız yazarı; sokağı ve mahalleyi mizahla anlattı.", "Ahmet Rasim": "Servetifünun döneminin bağımsız yazarı; eski İstanbul hayatını anlattı.", "Orhan Veli Kanık": "Şiirde ölçü, uyak ve süslü söyleyişe karşı çıkan akımın öncüsü.", "Oktay Rifat": "Şiirde yeniliği başlatan üç arkadaştan biri; roman ve tiyatro da yazdı.", "Orhan Pamuk": "2006 Nobel Edebiyat Ödülü’nü aldı.", "Bilge Karasu": "Felsefe okudu; modernist hikâye ve romanlar yazdı.", "Vüs’at O. Bener": "Subaylıktan ayrılıp hukuk okudu; modernist hikâyeler yazdı.", "Ece Ayhan": "Kaymakamlık yaptı; “sivil şiir” anlayışıyla tanınır.", "Rıfat Ilgaz": "Öğretmenlik yaptı; şiirleri ve mizahi eserleriyle tanınır.", "Yusuf Has Hacib": "Karahanlılar döneminde yaşadı; eserini hükümdara sundu.", "Demir Özlü": "Uzun yıllar İsveç’te yaşadı; modernist hikâyeler yazdı."};
 let ipucuKart="",ipucuKac=0;
 // bireysel oyunda tur başına 3 ücretsiz ipucu; bitince isteğe bağlı reklamla +3 (en fazla 2 kez)
 const IPUCU_HAK=3,IPUCU_REKLAM=2;
@@ -265,21 +369,23 @@ function cizIpucu(){
   $("ipucuYazi").textContent=gizli?"":l.slice(0,ipucuKac).join("\n");
   $("ipucuYazi").style.whiteSpace="pre-line";
   const kaldiMi=!gizli&&ipucuKac<l.length,hakYok=kisi<2&&ipucuHak<1;
-  $("ipucu").hidden=!kaldiMi;
-  $("ipucu").disabled=hakYok;
-  $("ipucu").textContent=hakYok?"💡 İpucu hakkın bitti":(ipucuKac?"💡 Bir ipucu daha":"💡 İpucu (yarım puan)")+(kisi<2?" · kalan "+ipucuHak:"");
+  $("ipucu").hidden=gizli;
+  $("ipucu").disabled=hakYok||!kaldiMi;
+  $("ipucu").textContent=!kaldiMi?"💡 Başka ipucu yok":hakYok?"💡 İpucu hakkın bitti":(ipucuKac?"💡 Bir ipucu daha":"💡 İpucu (yarım puan)")+(kisi<2?" · kalan "+ipucuHak:"");
   $("ipucuReklam").hidden=!(kaldiMi&&hakYok&&ipucuReklamHak>0);
   if(!ipucuSayac){$("ipucuReklam").disabled=false;$("ipucuReklam").textContent="▶ Reklam izle, +3 ipucu (kalan "+ipucuReklamHak+")"}
   $("bildim").textContent="✓ Doğru (+"+(ipucuKac?"0,5":"1")+")";
 }
 // bireysel oyunda cevabı öğrenci seçer: 1 doğru + 3 yanlış seçenek
 let secKart="",secListe=[],havuz=null;
+// ortak kitaplarda öteki yazarlar yanlış seçenek olarak çıkmaz
+const ORTAK={"Hayal ve Hakikat":["Ahmet Mithat Efendi"],"Garip":["Oktay Rifat","Melih Cevdet Anday"]};
 const karistirSec=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 function secenekUret(k){
   const kahraman=!!k.a;
   havuz=havuz||DONEMLER.map(liste);
   const tumu=kahraman?kahramanlar():havuz.flat();
-  const yasak=new Set(tumu.filter(x=>x.e===k.e).map(x=>x.y));
+  const yasak=new Set([...tumu.filter(x=>x.e===k.e).map(x=>x.y),...(kahraman?[]:ORTAK[k.e]||[])]);
   const yakin=kahraman?tumu:havuz.filter(l=>l.some(x=>x.y===k.y)).flat();
   const sec=[];
   [yakin,tumu].forEach(l=>karistirSec([...new Set(l.map(x=>x.y))]).forEach(y=>{if(sec.length<3&&!yasak.has(y)&&!sec.includes(y))sec.push(y)}));
@@ -289,16 +395,16 @@ function cizSecenek(k){
   const acik=!!k&&kisi<2;
   $("secenekler").hidden=!acik;$("kart").classList.toggle("kisa",kisi<2);
   if(!acik){secKart="";return}
-  if(anahtar(k)!==secKart){secKart=anahtar(k);secListe=secenekUret(k)}
+  if(anahtar(k)!==secKart){secKart=anahtar(k);secListe=secenekUret(k);gecis=performance.now()}
   $("secenekler").replaceChildren(...secListe.map(y=>{const b=document.createElement("button");b.textContent=y;b.onclick=()=>secildi(b,y);return b}));
 }
 function secildi(b,y){
   if(bekleyen||!sira.length||canBitti())return;
-  const k=sira[0],dogru=y===k.y,deger=ipucuKac?.5:1;
+  const k=sira[0],dogru=y===k.y,deger=ipucuKac?.5:1,klavye=b.matches(":focus-visible"),odak=()=>{if(klavye)($("oyun").querySelector("#secenekler:not([hidden]) button,#reklam:not([hidden])")||$("bastan")).focus()};
   [...$("secenekler").children].forEach(x=>{x.disabled=true;if(x.textContent===k.y)x.classList.add("dogru")});
   secKart="";
-  if(dogru)isaretle("dogru","Doğru ✓ (+"+(ipucuKac?"0,5":"1")+")",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan+=deger;sonraki()});
-  else{b.classList.add("yanlis");isaretle("yanlis","Yanlış ✗ Doğrusu: "+k.y,()=>{sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);can--;sonraki()},1800)}
+  if(dogru)isaretle("dogru","Doğru ✓ (+"+(ipucuKac?"0,5":"1")+")",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan+=deger;sonraki();odak()});
+  else{b.classList.add("yanlis");isaretle("yanlis","Yanlış ✗ Doğrusu: "+k.y,()=>{sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);can--;sonraki();odak()},1800)}
 }
 function ciz(){
   const k=canBitti()?undefined:sira[0];
@@ -314,7 +420,7 @@ function ciz(){
   $("ana").textContent=!k?(canBitti()?"Canların bitti 💔":kisi<2?"Tüm kartları bildin":kazanan.length>1?"Berabere: "+kazanan.join(", "):"Kazanan: "+kazanan[0]):arka?k.y:k.e;
   $("alt").textContent=!k?"Tekrar oynamak için Yeni oyun’a dokun.":arka?k.e:k.t+(kisi<2?(k.a?" — hangi eserde?":" — yazarı kim?"):k.a?" (eseri ve yazarı görmek için dokun)":" (yazarı görmek için dokun)");
   if(kisi>1)cizGrup();
-  else if(!k&&mod==="gun"&&toplam&&!canBitti()){gunBitti=gunTarih;yaz("eni-gun",gunBitti);$("ana").textContent="Bugünlük tamam! 🎉";$("alt").textContent="Yarın yeni 20 kart seni bekliyor."}
+  else if(!k&&mod==="gun"&&toplam&&!canBitti()){gunBitti=gunTarih;yaz("eni-gun",gunBitti);$("ana").textContent="Bugünlük tamam! 🎉";$("alt").textContent=gunTarih===bugun()?"Yarın yeni 20 kart seni bekliyor.":"Yeni günün 20 kartı hazır."}
   cizSecenek(k);cizIpucu();cizReklam();
 }
 // cihazda saklanan bilgiler (depolama kapalıysa oyun yine çalışır)
@@ -330,7 +436,7 @@ const TEMEL={"Reşat Nuri Güntekin": "Çalıkuşu/Yaprak Dökümü/Yeşil Gece/
 const temel=k=>!k.a&&(TEMEL[k.y]||"").split("/").includes(k.e);
 const agirlik=k=>(COK.includes(k.a||k.y)?3:ORTA.includes(k.a||k.y)?2:1)*(temel(k)?3:1);
 const agirSirala=(l,rnd)=>l.map(k=>[Math.pow(rnd(),1/agirlik(k)),k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-const KAHRAMAN={"Reşat Nuri Güntekin": "Çalıkuşu=Feride,Kâmran;Yaprak Dökümü=Ali Rıza Bey;Yeşil Gece=Şahin Efendi;Acımak=Zehra,Mürşit Efendi;Dudaktan Kalbe=Lamia,Hüseyin Kenan;Damga=İffet;Değirmen=Kaymakam Halil Hilmi;Kızılcık Dalları=Gülsüm;Akşam Güneşi=Nazmi,Jülide", "Yakup Kadri Karaosmanoğlu": "Yaban=Ahmet Celal,Emine;Kiralık Konak=Naim Efendi,Seniha,Hakkı Celis;Sodom ve Gomore=Leyla,Necdet;Ankara=Selma Hanım,Neşet Sabit;Nur Baba=Nigâr Hanım;Hüküm Gecesi=Ahmet Kerim;Bir Sürgün=Doktor Hikmet", "Halide Edip Adıvar": "Sinekli Bakkal=Rabia,Peregrini,Vehbi Dede,Kız Tevfik;Vurun Kahpeye=Aliye,Tosun Bey;Ateşten Gömlek=Ayşe,Peyami;Handan=Handan;Yeni Turan=Kaya,Oğuz", "Refik Halit Karay": "İstanbul’un İç Yüzü=İsmet;Yezid’in Kızı=Zeli;Sürgün=Hilmi Efendi;Eskici=Küçük Hasan", "Ahmet Hamdi Tanpınar": "Huzur=Mümtaz,Nuran,Suat,İhsan;Saatleri Ayarlama Enstitüsü=Hayri İrdal,Halit Ayarcı;Sahnenin Dışındakiler=Cemal,Sabiha;Mahur Beste=Behçet Bey", "Ömer Seyfettin": "Efruz Bey=Efruz Bey;Pembe İncili Kaftan=Muhsin Çelebi;Diyet=Koca Ali;Kaşağı=Hasan;Yalnız Efe=Kezban", "Mehmet Akif Ersoy": "Safahat (Âsım)=Âsım,Köse İmam;Seyfi Baba=Seyfi Baba", "Memduh Şevket Esendal": "Ayaşlı ve Kiracıları=Ayaşlı İbrahim Efendi", "Halit Ziya Uşaklıgil": "Aşk-ı Memnu=Bihter,Behlül,Nihal,Adnan Bey,Firdevs Hanım;Mai ve Siyah=Ahmet Cemil", "Peyami Safa": "Fatih-Harbiye=Neriman,Şinasi,Macit;Dokuzuncu Hariciye Koğuşu=Nüzhet;Sözde Kızlar=Mebrure;Matmazel Noraliya’nın Koltuğu=Ferit;Yalnızız=Samim,Meral", "Sabahattin Ali": "Kuyucaklı Yusuf=Yusuf,Muazzez;Kürk Mantolu Madonna=Raif Efendi,Maria Puder;İçimizdeki Şeytan=Ömer,Macide", "Orhan Kemal": "Murtaza=Murtaza;Bereketli Topraklar Üzerinde=İflahsızın Yusuf", "Kemal Tahir": "Devlet Ana=Kerim Çelebi;Yorgun Savaşçı=Cehennem Yüzbaşı Cemil"};
+const KAHRAMAN={"Yusuf Has Hacib": "Kutadgu Bilig=Kün Togdı,Ay Toldı,Ögdülmiş,Odgurmış", "Reşat Nuri Güntekin": "Çalıkuşu=Feride,Kâmran;Yaprak Dökümü=Ali Rıza Bey;Yeşil Gece=Şahin Efendi;Acımak=Zehra,Mürşit Efendi;Dudaktan Kalbe=Lamia,Hüseyin Kenan;Damga=İffet;Değirmen=Kaymakam Halil Hilmi;Kızılcık Dalları=Gülsüm;Akşam Güneşi=Nazmi,Jülide", "Yakup Kadri Karaosmanoğlu": "Yaban=Ahmet Celal,Emine;Kiralık Konak=Naim Efendi,Seniha,Hakkı Celis;Sodom ve Gomore=Leyla,Necdet;Ankara=Selma Hanım,Neşet Sabit;Nur Baba=Nigâr Hanım;Hüküm Gecesi=Ahmet Kerim;Bir Sürgün=Doktor Hikmet", "Halide Edip Adıvar": "Sinekli Bakkal=Rabia,Peregrini,Vehbi Dede,Kız Tevfik;Vurun Kahpeye=Aliye,Tosun Bey;Ateşten Gömlek=Ayşe,Peyami;Handan=Refik Cemal;Yeni Turan=Kaya,Oğuz", "Refik Halit Karay": "İstanbul’un İç Yüzü=İsmet;Yezid’in Kızı=Zeli;Sürgün=Hilmi Efendi;Eskici=Küçük Hasan", "Ahmet Hamdi Tanpınar": "Huzur=Mümtaz,Nuran,Suat,İhsan;Saatleri Ayarlama Enstitüsü=Hayri İrdal,Halit Ayarcı;Sahnenin Dışındakiler=Cemal,Sabiha;Mahur Beste=Behçet Bey", "Ömer Seyfettin": "Pembe İncili Kaftan=Muhsin Çelebi;Diyet=Koca Ali;Kaşağı=Hasan,Dadaruh;Yalnız Efe=Kezban", "Mehmet Akif Ersoy": "Safahat (Âsım)=Hocazade,Köse İmam", "Memduh Şevket Esendal": "Ayaşlı ve Kiracıları=Turan Hanım", "Halit Ziya Uşaklıgil": "Aşk-ı Memnu=Bihter,Behlül,Nihal,Adnan Bey,Firdevs Hanım;Mai ve Siyah=Ahmet Cemil", "Peyami Safa": "Fatih-Harbiye=Neriman,Şinasi,Macit;Dokuzuncu Hariciye Koğuşu=Nüzhet;Sözde Kızlar=Mebrure;Matmazel Noraliya’nın Koltuğu=Ferit;Yalnızız=Samim,Meral", "Sabahattin Ali": "Kuyucaklı Yusuf=Şahinde Hanım,Muazzez;Kürk Mantolu Madonna=Raif Efendi,Maria Puder;İçimizdeki Şeytan=Ömer,Macide", "Orhan Kemal": "Murtaza=Kontrol Nuh;Bereketli Topraklar Üzerinde=İflahsızın Yusuf", "Kemal Tahir": "Devlet Ana=Kerim Çelebi;Yorgun Savaşçı=Cehennem Yüzbaşı Cemil"};
 const kahramanlar=()=>Object.entries(KAHRAMAN).flatMap(([a,v])=>v.split(";").flatMap(x=>{const[eser,ad_]=x.split("=");return ad_.split(",").map(h=>({e:h,t:"Eser kahramanı",y:eser+" · "+a,a}))}));
 function kahramanGoster(){
   const l=kahramanlar(),g={};l.forEach(k=>(g[k.a]=g[k.a]||[]).push(k));
@@ -346,9 +452,16 @@ function gununKartlari(){
   const rnd=()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,h|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
   return agirSirala(tekil(DONEMLER.flatMap(liste)),rnd).slice(0,20);
 }
+// bireysel oyunda son bilinen 60 kart: yeni oyunda önce ötekiler sorulur, bunlar en eskiden yeniye sona kalır
+let bilinenler=oku("eni-bilinen",[]);if(!Array.isArray(bilinenler))bilinenler=[];
+function yenileriOneAl(l){
+  const sirasi=k=>bilinenler.indexOf(anahtar(k)),eski=l.filter(k=>sirasi(k)>=0).sort((a,b)=>sirasi(a)-sirasi(b)),y=Math.ceil(eski.length/2);
+  return [...l.filter(k=>sirasi(k)<0),...agirSirala(eski.slice(0,y),Math.random),...agirSirala(eski.slice(y),Math.random)];
+}
 function yanlisKaydet(k,dogru){
   if(kisi>1)return;
   const a=anahtar(k),var_=yanlislar.some(x=>anahtar(x)===a);
+  if(dogru){bilinenler=[...bilinenler.filter(x=>x!==a),a].slice(-60);yaz("eni-bilinen",bilinenler)}
   if(!dogru){kacan.add(a);if(!var_)yanlislar.push(k)}
   else if(!kacan.has(a))yanlislar=yanlislar.filter(x=>anahtar(x)!==a);
   yaz("eni-yanlis",yanlislar);
@@ -372,7 +485,7 @@ function cal(dogru){
     });
   }catch(e){}
 }
-const CAN=5;
+const CAN=4;
 let can=CAN;
 const canBitti=()=>kisi<2&&can<=0;
 // deneme: gerçek reklam yerine 5 saniyelik bekleme (Play sürümünde reklam bağlanacak)
@@ -400,6 +513,7 @@ function baslat(){
   if(mod==="gun"){gunTarih=bugun();tum=gununKartlari()}
   kacan=new Set();
   sira=agirSirala(tum,Math.random);
+  if(kisi<2&&!mod)sira=yenileriOneAl(sira);
   if(kisi<2)sira=sira.slice(0,30);toplam=sira.length;
   oyuncu=Array.from({length:kisi},()=>({puan:0,pas:1}));
   dur();tur=1;$("sure").textContent="";arka=false;bilinen=0;kim=0;ciz();goster("oyun");
@@ -411,7 +525,7 @@ DONEMLER.forEach(d=>{
 });
 {const b=document.createElement("button");b.textContent="🎭 Eser Kahramanları";b.onclick=kahramanGoster;$("donemler").append(b)}
 const grupAdi=t=>/^(manzum hikâye|şiir \()/i.test(t)?"Şiir":/roman$/i.test(t)?"Roman":/hikâye$/i.test(t)?"Hikâye":/şiir$/i.test(t)?"Şiir":t.startsWith("Tiyatro")?"Tiyatro":t==="Mesnevi"?"Mesnevi":"Diğer";
-const ogretici=t=>/^(anı|gezi|röportaj|mülakat|deneme|günlük|mektup|fıkra|makale|biyografi$|eleştiri|inceleme|portre|monografi|sohbet|söyleşi|nutuk|edebiyat tarihi)/.test(t.toLocaleLowerCase("tr"));
+const ogretici=t=>/^(anı|gezi|röportaj|mülakat|deneme|günlük|mektup|fıkra|makale|biyografi$|eleştiri|inceleme|portre|monografi|sohbet|söyleşi|söylev|edebiyat tarihi)/.test(t.toLocaleLowerCase("tr"));
 function turGoster(l,ogr){
   $("turBaslik").textContent="Tür seç";
   const g={};l.forEach(k=>{const a=ogr&&ogretici(k.t)?"Öğretici Metinler":grupAdi(k.t);(g[a]=g[a]||[]).push(k)});
@@ -441,7 +555,7 @@ $("kart").onclick=()=>{
   if(kisi>1&&sira.length){arka=!arka;ciz()}
 };
 $("bildim").onclick=()=>{if(bekleyen||!sira.length)return;const deger=ipucuKac?.5:1;isaretle("dogru","Doğru ✓ (+"+(ipucuKac?"0,5":"1")+")",()=>{yanlisKaydet(sira.shift(),true);bilinen++;oyuncu[kim].puan+=deger;sonraki()})};
-$("tekrar").onclick=()=>isaretle("yanlis","Yanlış ✗",()=>{const k=sira.shift();yanlisKaydet(k,false);sira.splice(Math.min(3,sira.length),0,k);if(kisi<2)can--;else oyuncu[kim].puan--;sonraki()});
+$("tekrar").onclick=()=>isaretle("yanlis","Yanlış ✗",()=>{const k=sira.shift();yanlisKaydet(k,false);if(kisi<2){sira.splice(Math.min(3,sira.length),0,k);can--}else{sonaAt(k);oyuncu[kim].puan--}sonraki()});
 $("pas").onclick=()=>{if(bekleyen)return;if(kisi>1)pasKalan--;else oyuncu[kim].pas=0;sira.push(sira.shift());sonraki()};
 $("ipucu").onclick=()=>{if(bekleyen||(kisi<2&&ipucuHak<1))return;if(kisi<2)ipucuHak--;ipucuKac++;cizIpucu()};
 $("ipucuReklam").onclick=ipucuReklamIzle;
@@ -450,7 +564,12 @@ $("reklam").onclick=reklamIzle;
 $("gunluk").onclick=()=>{kisi=1;mod="gun";baslat()};
 $("yanlisDeste").onclick=()=>{if(!yanlislar.length)return;kisi=1;mod="yanlis";baslat()};
 $("ses").onclick=()=>{sesAcik=!sesAcik;yaz("eni-ses",sesAcik);anaSayfa();cal(true)};
+// eski kayıtlı yanlışları güncel kartlarla eşleştir
+{const g=new Map([...DONEMLER.flatMap(liste),...kahramanlar()].map(k=>[anahtar(k),k]));yanlislar=[...new Set((Array.isArray(yanlislar)?yanlislar:[]).map(k=>g.get(k?.e+"|"+String(k?.y).replace(" (bağımsız)",""))).filter(Boolean))];yaz("eni-yanlis",yanlislar)}
 anaSayfa();
+// sayfa kapanırken bekleyen cevabı kaydet; geri dönülünce günün durumunu tazele
+addEventListener("pagehide",bitir);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("giris").hidden)anaSayfa()});
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
